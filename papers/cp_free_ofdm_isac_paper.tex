@@ -1,0 +1,336 @@
+\documentclass[11pt,onecolumn]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{remark}{Remark}
+
+\newcommand{\U}{\mathbb{U}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbf{F}}
+\newcommand{\Ft}{\tilde{\mathbf{F}}}
+\newcommand{\mU}{\mathbf{U}}
+\newcommand{\mQ}{\mathbf{Q}}
+\newcommand{\mZ}{\mathbf{Z}}
+\newcommand{\mA}{\mathbf{A}}
+\newcommand{\mB}{\mathbf{B}}
+\newcommand{\mC}{\mathbf{C}}
+\newcommand{\mG}{\mathbf{G}}
+\newcommand{\mH}{\mathbf{H}}
+\newcommand{\mM}{\mathbf{M}}
+\newcommand{\mS}{\mathbf{S}}
+\newcommand{\mD}{\mathbf{D}}
+\newcommand{\mI}{\mathbf{I}}
+\newcommand{\mJ}{\mathbf{J}}
+\newcommand{\mL}{\mathbf{L}}
+\newcommand{\mPi}{\mathbf{\Pi}}
+\newcommand{\mPhi}{\mathbf{\Phi}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\EISL}{\operatorname{EISL}}
+
+\title{Finite-SNR Information-Geometric Rate--Sidelobe Frontier, Insufficient-Guard Waveforms, All-$N$ 2D Delay--Doppler Ambiguity, and Benign Landscape for CP-Free OFDM ISAC}
+
+\author{Xingyuan Zhou\\Chien-Shiung Wu College, Southeast University}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In communication-centric Integrated Sensing and Communications (ISAC), minimizing the Expected Integrated Sidelobe Level (EISL) of the aperiodic auto-correlation function for cyclic-prefix-free (CP-free) orthogonal waveforms under sub-Gaussian constellations ($\mu_4 < 2$) reduces to the unitary $\ell_4$-norm maximization problem $\max_{\mU \in \U(N)} \|\Ft_{2N}\mU\|_4^4$, conjectured by Liu et al.~\cite{liu2024ofdm} to be globally maximized by the IDFT matrix $\F_N^H$ and resolved via lag-chain and prefix-aggregation analysis by Xiong et al.~\cite{xiong2026aperiodic}. While~\cite{xiong2026aperiodic} treats the constellation kurtosis $\mu_4$ as a fixed constant and considers only unweighted 1D aperiodic ranging at $M = 2N$, we show that our algebraic sum-of-squares (SOS) and information-geometric framework scales across four major frontiers:
+
+(1)~\textbf{Finite-SNR Information-Geometric Rate--EISL Frontier, Optimal Quartic Shaping \& $K$-Ring APSK (Section~\ref{sec:infogeo}):} Extending our radial exponential-family $e$-manifold $p_{\theta_1,\theta_2}(r) \propto \exp(\theta_1 r + \theta_2 r^2)$ to arbitrary finite SNR $\gamma > 0$ under the weakly closed kurtosis constraint $\mathbb{E}[|S|^4] \le \mu_4$, we prove an exact output-space KL identity and moment contraction $m(\rho) = 2 - \rho^2(2-\mu_4)$ ($\rho = \frac{\gamma}{1+\gamma}$), yielding the universal lower bound $\log(1+\gamma) - C(\gamma,\mu_4) \ge K(m(\rho))$ in terms of the closed-form $\operatorname{erfcx}$ $I$-projection $K(\cdot)$ (with $K(2)=0$ at $b=0$). For compactly supported constellations this bound matches the low-SNR Laguerre $\frac{(2-\mu_4)^2}{8}\rho^4$ law (plus $\frac{|\mathbb{E}[S^4]|^2}{24}\rho^4$ for non-circular QAM/PSK) and is numerically tight to $<1.8\%$ across $[-5,20]\text{ dB}$ for $\mu_4 \ge 1.32$. Whereas Maxwell--Boltzmann (MB) shaping increases $\mu_4$ and cannot achieve low-sidelobe targets, finite-SNR-optimized quartic 256-QAM strictly beats MB 256-QAM at \emph{every} feasible $(\mu_4, R)$ (within $<0.01\text{ dB}$ of $C^\star$), saves up to $0.87\text{ dB}$ over uniform 16-QAM at $\mu_4 = 1.32$ ($R=3.5\text{ b}$) and $0.67\text{ dB}$ over uniform 64-QAM at $\mu_4 = 1.381$ ($R=5.0\text{ b}$), and is complemented by explicit optimal $K$-ring / 16/32-APSK constellations.
+
+(2)~\textbf{Insufficient-Guard Optimal Waveforms for $N < M < 2N-1$ (Section~\ref{sec:phase_landscape}):} Proving the general-$M$ periodic-burst EISL identity $\operatorname{E-ISL}_M(\mU) = N^2 - N(\mu_4-1) + M(\mu_4-2)\|\Ft_{M,N}\mU\|_4^4$, we construct an explicit $G=1$ ($M=N+1$) \emph{Householder frame} waveform $\mU_H$ stationary for all $N \ge 2$ and strictly beating OFDM for all $N \ge 3$ (closed-form $f^\star_H(N) \to \frac{3}{2}\times$ OFDM, up to $0.89\text{ dB}$ 16-QAM EISL gain at $N=8$), prove \textbf{exact gap-0 global optimality} $\max_{\mU\in\U(3)}\|\Ft_{4,3}\mU\|_4^4 = \frac{59}{36}$ via a $\U(3)\to\mathcal{O}(3)$ spectrahedron extreme-point collapse and quaternion-simplex proof, prove a Universal Midpoint-Phase Real-Subspace Theorem for all $M>N$, derive the exact irreducible degree-4 minimal polynomial for the $(4,6)$ maximizer, and numerically exhibit 3 distinct strict local maxima (modulo phase orbit) at $(8,10)$.
+
+(3)~\textbf{Unconditional All-$N$ 2D Delay--Doppler Ambiguity EISL (Section~\ref{sec:delay_doppler}):} We prove an exact column-ambiguity reduction (independent of $\mathbb{E}[s^4]$), full-grid volume invariance, and separable time--frequency duality $J_{a,K} = J_{K,a}$. Discovering a 15-line closed-form all-$N$, all-$L$ SOS identity ($\alpha \equiv 0$, $\gamma = \frac{m-n}{N}$, $\beta = 1 - \frac{m-n}{N}$) with reflection even/odd prefix-sum decoupling, we prove via Abel summation (with $K(N):=0$) that OFDM is \textbf{unconditionally globally optimal for all $N \ge 2$} across \emph{every} symmetric monotone nonincreasing nonnegative 2D Doppler kernel (including discrete Gaussian, Fej\'er/Bartlett, and exponential kernels for $P \ge 2N-1$) and every zero-Doppler truncated delay band $|k| \le L$, while numerically mapping the sharp phase transition ($+323.5\%$ gap at $N=12$) when delay is narrowly restricted under nonzero Doppler.
+
+(4)~\textbf{Elementary SOS Proof, Lean~4 Algebraic Certificates, and Benign Landscape Analysis (Sections~\ref{sec:ofdm_proof}, \ref{sec:general_structure}, \ref{sec:landscape}):} Alongside our self-contained simplex-Bernstein SOS proof of Theorem~\ref{thm:main_ofdm} and Lean~4 formalization of its core algebraic inequalities and general $M \times N$ unitary $\ell_4$-norm bounds, we derive the exact integer Riemannian Hessian of $\|\Ft_{2N}\mU\|_4^4$ at $\F_N^H$, prove universal Morse--Bott nondegeneracy (nullity $N+1$) for all $N \ge 2$, certify the complete closed-form integer spectrum, exact spectral gap $\lambda_{\mathrm{gap}}(N) = -\frac{3N-2}{N^2}$, and Polar-MM local linear convergence rate $\rho_{\mathrm{MM}} \le 1 - \frac{2(3N-2)}{3N^2+\mathbf{1}_{N\text{ odd}}}$ over $\mathbb{Q}$ for $N \le 24$, and give a complete symbolic proof of the Benign Landscape Conjecture at $N=2$.
+\end{abstract}
+
+\section{Introduction}
+In random-signaling ISAC, i.i.d.\ circularly symmetric symbols $\mathbf{s} \in \C^N$ ($\mathbb{E}[|s_n|^2]=1$, $\mathbb{E}[s_n]=\mathbb{E}[s_n^2]=0$, kurtosis $\mu_4 = \mathbb{E}[|s_n|^4]$) are modulated via $\mU \in \U(N)$ as $\mathbf{x} = \mU \mathbf{s}$. For waveforms without cyclic prefix (CP), Liu et al.~\cite{liu2024ofdm} showed that the aperiodic EISL obeys
+\begin{equation}\label{eq:eisl}
+  \EISL(\mU, P)
+  = \frac{N(N-1)}{2} + (\mu_4 - 2) N \left(\|\Ft_{2N}\mU\|_4^4 - \frac{1}{2}\right),
+\end{equation}
+where $\Ft_{M,N} \in \C^{M \times N}$ ($M \ge N$) denotes the first $N$ columns of the $M \times M$ unitary DFT matrix $\F_M$ and $\Ft_{2N} := \Ft_{2N,N}$. Minimizing~\eqref{eq:eisl} for sub-Gaussian constellations ($\mu_4 < 2$) is equivalent to $\max_{\mU \in \U(N)} \|\Ft_{2N}\mU\|_4^4$.
+
+While the square case $\max_{\mQ\in\mathcal{O}(N)} \|\mQ\|_4^4 = N$ (CP-OFDM) has a trivial global maximum and a benign strict-saddle landscape~\cite{boumal_blog,jin2026l4}, the rectangular case $M = 2N > N$ was posed as Conjecture~1 in~\cite{liu2024ofdm} and proved in~\cite{xiong2026aperiodic} using index-chain decompositions, graph incidence rank analysis, and partial-prefix EISL aggregation. Whereas those combinatorial techniques are tailored to unweighted 1D aperiodic lags at fixed $\mu_4$, our algebraic SOS and information-geometric framework generalizes directly to: (i)~the exact finite-SNR Rate--EISL frontier and quartic/APSK constellation shaping; (ii)~exact insufficient-guard ($N<M<2N-1$) optimal waveforms; (iii)~unconditional all-$N$ 2D delay--Doppler ambiguity EISL optimality; and (iv)~second-order Morse--Bott optimization landscape geometry. All computational experiments and symbolic certificates are backed by reproducible verification scripts.
+
+\section{Independent Elementary SOS Proof for CP-Free OFDM}\label{sec:ofdm_proof}
+
+\begin{theorem}[Global Optimality and Exact Orbit]\label{thm:main_ofdm}
+For every integer $N \ge 2$ and every $\mU \in \U(N)$,
+\begin{equation}
+  \|\Ft_{2N}\mU\|_4^4 \;\le\; \frac{2N^2 + 1}{6N}.
+\end{equation}
+Equality holds if and only if $\mU = \mD_\theta \F_N^H \mPi \mPhi$ for some $\theta \in [0, 2\pi)$, where $\mD_\theta = \operatorname{diag}(1, e^{i\theta}, \dots, e^{i(N-1)\theta})$, $\mPi$ is a permutation matrix, and $\mPhi$ is a diagonal unitary phase matrix.
+\end{theorem}
+
+\subsection{Doubly-Stochastic Reduction and Single-Vector Quartic Key Lemma}
+Let $\mathbf{u}_0, \dots, \mathbf{u}_{N-1} \in \C^N$ be the columns of $\mU \in \U(N)$ and $r_{\mathbf{u}}[k] = \sum_{n=k}^{N-1} u_n u_{n-k}^*$. By Parseval's identity on the $2N$-point DFT of $[\mathbf{u}_j; \mathbf{0}_N]$,
+\[
+  \|\Ft_{2N}\mathbf{u}_j\|_4^4 = \frac{1}{2N}\!\left(|r_{\mathbf{u}_j}[0]|^2 + 2\sum_{k=1}^{N-1} |r_{\mathbf{u}_j}[k]|^2\right).
+\]
+Setting $x_{j,n} := |u_{j,n}| \ge 0$, unitarity gives $\sum_n x_{j,n}^2 = \sum_j x_{j,n}^2 = 1$ (doubly stochastic), and the triangle inequality gives $|r_{\mathbf{u}_j}[k]| \le \sum_{n=k}^{N-1} x_{j,n} x_{j,n-k}$.
+
+\begin{lemma}[Single-Vector Quartic SOS Identity]\label{lem:key}
+For every $N \ge 2$, define
+\[
+  d_m := \frac{N^2 + 3N - 1 + 6m(N - 1 - m)}{3N}, \qquad m = 0, 1, \dots, N - 1.
+\]
+For every triple $(k, n, m)$ with $1 \le k \le n < m \le N - 1$, let
+\[
+  K := \frac{k}{N}, \qquad D := \frac{m - n}{N}, \qquad S := \frac{|n + m - k - (N - 1)|}{N}, \qquad T := 1 - K - D - S \ge 0,
+\]
+and define nonnegative weights summing to $1$:
+\begin{align*}
+  \alpha_{k,n,m} &:= K^2 + (K + D)(1 - K - D) + \tfrac{1}{4} T^2 \ge 0, \\
+  \gamma_{k,n,m} &:= D^2 + (K + D)(1 - K - D) + \tfrac{1}{4} T^2 \ge 0, \\
+  \beta_{k,n,m}  &:= 2KD + S^2 + 2ST + \tfrac{1}{2} T^2 \ge 0.
+\end{align*}
+For each pair $0 \le i < j \le N - 1$, set $(i', j') = (i, j)$ if $i + j \le N - 1$ and $(i', j') = (N - 1 - j, N - 1 - i)$ otherwise, and define
+\[
+  s_{ij} := \frac{4(j' - i')(N - 1 - j') + 4i'j' + 2j' + N}{2N^2} > 0.
+\]
+Then the quartic form
+\[
+  P_N(\mathbf{x}) := \left(\sum_{m=0}^{N-1} d_m x_m^2\right)\!\left(\sum_{n=0}^{N-1} x_n^2\right) - \left[\left(\sum_{n=0}^{N-1} x_n^2\right)^2 + 2\sum_{k=1}^{N-1}\left(\sum_{n=k}^{N-1} x_n x_{n-k}\right)^2\right]
+\]
+satisfies the exact polynomial identity for all $\mathbf{x} \in \R^N$:
+\begin{align}
+  P_N(\mathbf{x}) \equiv\;
+  &\sum_{k=1}^{N-1}\sum_{k \le n < m \le N-1} \Big[
+    2\alpha_{k,n,m}(x_n x_{n-k} - x_m x_{m-k})^2
+    + 2\gamma_{k,n,m}(x_n x_m - x_{n-k} x_{m-k})^2 \nonumber\\
+  &\qquad\qquad\qquad + 2\beta_{k,n,m}(x_n x_{m-k} - x_{n-k} x_m)^2
+  \Big] + \sum_{0 \le i < j \le N-1} s_{ij}(x_i^2 - x_j^2)^2 \;\ge\; 0. \label{eq:sos_id}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+First, $0 \le n - k < m \le N - 1$ implies $|n + m - k - (N - 1)| \le (N - 1) - (k + m - n) < N(1 - K - D)$, so $K, D, S, T \ge 0$ and $\alpha + \gamma + \beta = (K+D+S+T)^2 = 1$. Step~1 matches every cross-term $x_n x_{n-k} x_m x_{m-k}$ with coefficient $-4(\alpha+\gamma+\beta)=-4$. Step~2 splits the off-diagonal $x_i^2 x_j^2$ coefficient into $T_{\mathrm{toep}} + T_{\mathrm{cross}} + T_{\mathrm{hank}}$ (evaluated explicitly via the nine Faulhaber branches in Appendix~\ref{app:nine_branches}), yielding $T_{\mathrm{toep}} + T_{\mathrm{cross}} + T_{\mathrm{hank}} - (d_i + d_j - 4) = 2 s_{ij}$. Step~3 sets $R(\mathbf{x}) = P_N(\mathbf{x}) - \mathrm{RHS}(\mathbf{x}) = \sum_i r_i x_i^4$; since $\nabla P_N(\mathbf{1}) = \mathbf{0}$ by construction of $d_m$ and every RHS square vanishes to second order at $\mathbf{1}$, $4 r_i = \partial_i R(\mathbf{1}) = 0$, so $R \equiv 0$. (See also Theorem~\ref{thm:2d_all_N} below for an alternative 15-line prefix-sum SOS proof without case splits.)
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main_ofdm}]
+Applying Lemma~\ref{lem:key} to each column magnitude vector $\mathbf{x}_j$ ($\sum_n x_{j,n}^2 = 1$) and summing over $j$ using $\sum_j x_{j,m}^2 = 1$ and $\sum_{m=0}^{N-1} d_m = \frac{2N^2+1}{3}$ yields $\|\Ft_{2N}\mU\|_4^4 \le \frac{2N^2+1}{6N}$. Equality forces $|u_{j,n}| = \frac{1}{\sqrt{N}}$ (since $s_{ij} > 0$), linear phase $u_{j,n} = \frac{1}{\sqrt{N}} e^{i(\phi_j + n\omega_j)}$ from the lag-$1$ triangle inequality, and $\omega_j - \omega_{j'} \in \frac{2\pi}{N}\mathbb{Z}\setminus 2\pi\mathbb{Z}$ from column orthogonality, giving $\mU = \mD_\theta \F_N^H \mPi \mPhi$.
+\end{proof}
+
+\section{Finite-SNR Information-Geometric Rate--EISL Frontier and Quartic Shaping}\label{sec:infogeo}
+
+Under CP-free OFDM ($\mU^\star = \F_N^H$) and sub-Gaussian circularly symmetric symbols $S \in \C$ ($\mathbb{E}[|S|^2] = 1$, $\mu_4(P) = \mathbb{E}_P[|S|^4] \in (1, 2]$), Theorem~\ref{thm:main_ofdm} gives
+\[
+  \EISL^\star(P) = \frac{N(N-1)}{2} - (2 - \mu_4(P))\frac{(N-1)(2N-1)}{6},
+\]
+so sensing performance depends on $P$ solely through $\mu_4(P)$. Passing to $r = |S|^2 \in [0,\infty)$ (where $P_{\mathrm{Gauss}} = \mathcal{CN}(0,1)$ is $\operatorname{Exp}(1)$), consider the radial quartic exponential family $\mathcal{E}$:
+\begin{equation}\label{eq:expfam}
+  p_{\theta_1, \theta_2}(r) = \exp\!\left(\theta_1 r + \theta_2 r^2 - \psi(\theta_1, \theta_2)\right), \qquad \theta_2 = -b < 0,
+\end{equation}
+with $e^{\psi(\theta_1, -b)} = \frac{\sqrt{\pi}}{2\sqrt{b}}\operatorname{erfcx}\!\big(-\frac{\theta_1}{2\sqrt{b}}\big)$, $\eta_1 = \frac{e^{-\psi} + \theta_1}{2b}$, and $\eta_2 = \frac{1 + \theta_1 \eta_1}{2b}$ for $b > 0$ (and boundary point $(\theta_1, \theta_2) = (-1, 0)$ giving $P^\star_2 = \operatorname{Exp}(1)$ with $K(2) = 0$). By strict convexity of $\psi$ on $\mathbb{R} \times (-\infty, 0)$, the moment map $(\theta_1, -b) \mapsto (\eta_1, \eta_2)$ is a bijection onto $\{(\eta_1,\eta_2) : \eta_1 > 0,\, \eta_1^2 < \eta_2 < 2\eta_1^2\}$, giving a unique $I$-projection $P^\star_m \in \mathcal{E}$ for every $m \in (1, 2)$ with $K(m) := D(P^\star_m \,\|\, \operatorname{Exp}(1))$.
+
+\begin{theorem}[High-SNR Pythagorean Frontier and Fisher Curvature]\label{thm:infogeo}
+\begin{enumerate}
+  \item For any circularly symmetric, absolutely continuous distribution $P$ with finite differential entropy $h(P)$, $\mathbb{E}_P[|S|^2] = 1$, and $\mathbb{E}_P[|S|^4] = \mu_4 \in (1, 2]$, since $\log(dP^\star_{\mu_4}/d\operatorname{Exp}(1))$ is linear in $(r, r^2)$, direct integration gives the exact Pythagorean identity $h(P_{\mathrm{Gauss}}) - h(P) = D(P \,\|\, P_{\mathrm{Gauss}}) = D(P \,\|\, P^\star_{\mu_4}) + K(\mu_4)$. (For discrete constellations, $h(P)$ is replaced by finite-SNR mutual information in Theorem~\ref{thm:finite_snr}.)
+  \item The Fisher information matrix of $\mathcal{E}$ at $(-1, 0)$ is $g(-1,0) = \bigl(\begin{smallmatrix} 1 & 4 \\ 4 & 20 \end{smallmatrix}\bigr)$ with Schur complement $g_{\mathrm{eff}} = 4$, giving $K(\mu_4) = \frac{(2-\mu_4)^2}{8} + \frac{5(2-\mu_4)^3}{24} + O((2-\mu_4)^4)$ nats as $\mu_4 \to 2^-$.
+\end{enumerate}
+\end{theorem}
+
+Lifting Theorem~\ref{thm:infogeo} to \emph{arbitrary finite SNR} $\gamma > 0$ on $Y = \sqrt{\gamma}\, S + W$, $W \sim \mathcal{CN}(0,1)$, define $C(\gamma, \mu_4) := \sup \{ I(S; Y) : \mathbb{E}[|S|^2]=1,\, \mathbb{E}[|S|^4] \le \mu_4 \}$ (the inequality constraint $\mathbb{E}[|S|^4] \le \mu_4$ is weakly closed by lower semicontinuity and matches EISL monotonicity), $\rho := \frac{\gamma}{1+\gamma}$, and $T' := \frac{|Y|^2}{1+\gamma}$.
+
+\begin{theorem}[Universal Finite-SNR Rate--EISL Lower Bound and Low-SNR Law]\label{thm:finite_snr}
+\begin{enumerate}
+  \item \textbf{Output-Space KL Identity \& Circularity:} $\log(1+\gamma) - I(S; Y) = D(P_Y \,\|\, \mathcal{CN}(0, 1+\gamma))$ for all unit-power $P_S$. Under $\mathbb{E}[|S|^4] \le \mu_4$, tightness and uniform integrability of $|S|^2$ imply weak continuity of $I(S;Y)$, so $C(\gamma, \mu_4)$ is attained by a circularly symmetric $P_S$, for which this equals $D(P_{T'} \,\|\, \operatorname{Exp}(1))$.
+  \item \textbf{Exact Moment Contraction:} For \emph{any} $P_S$ with $\mathbb{E}[|S|^2] = 1$ and $\mathbb{E}[|S|^4] = \mu_4$, $\mathbb{E}[T'] = 1$ and $\mathbb{E}[(T')^2] = m(\rho) := 2 - \rho^2 (2 - \mu_4)$.
+  \item \textbf{Universal Information-Geometric Lower Bound:} Independently of maximizer attainment, for all $\gamma > 0$ and $\mu_4 \in (1, 2]$,
+  \begin{equation}\label{eq:universal_lb}
+    \log(1+\gamma) - C(\gamma, \mu_4) \;\ge\; K\!\bigl(2 - \rho^2(2 - \mu_4)\bigr) \quad \text{(nats)}.
+  \end{equation}
+  \item \textbf{Laguerre Transfer \& Low-SNR Law:} For any compactly supported circular $S$, $\mathbb{E}[L_k(T') \mid R=r] = \rho^k L_k(r)$, giving $\chi^2(P_{T'} \,\|\, \operatorname{Exp}(1)) = \sum_{k \ge 2} \rho^{2k}(\mathbb{E}[L_k(R)])^2$. More generally, for any compactly supported unit-power constellation (circular or non-circular) satisfying $\mathbb{E}[S] = \mathbb{E}[S^2] = \mathbb{E}[S^3] = \mathbb{E}[|S|^2 S] = 0$ (including square QAM and $M$-PSK for $M \ge 4$; $3$-PSK incurs $\frac{1}{6}|\mathbb{E}[S^3]|^2\rho^3$), as $\gamma \to 0^+$ (cf.\ \cite{prelov2004} for low-SNR divergence truncation),
+  \begin{equation}\label{eq:low_snr}
+    \log(1+\gamma) - I(S; Y) = \left(\frac{(2 - \mu_4)^2}{8} + \frac{|\mathbb{E}[S^4]|^2}{24}\right) \rho^4 + O(\rho^6) \quad \text{(nats)}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+The bound~\eqref{eq:universal_lb} matches the low-SNR law~\eqref{eq:low_snr} for circular compactly supported inputs as $\gamma \to 0^+$ and is numerically tight to $<1.8\%$ across $[-5, 20]\text{ dB}$ for $\mu_4 \ge 1.32$ (\texttt{experiments/isac\_finite\_snr\_rate\_eisl.py}).
+
+\subsection{Finite-SNR-Optimal Quartic QAM Shaping and $K$-Ring APSK}
+On 64/256-QAM, standard Maxwell--Boltzmann (MB) shaping $p(x) \propto \exp(-\nu |x|^2)$ ($\nu \ge 0$) monotonically \emph{increases} $\mu_4$ toward $2.0$ and cannot reach low-sidelobe targets ($\mu_4 < 1.381$). Optimizing the grid scale $c$ over the interior of the discrete moment cone (bounded above by the outer chord and, for $\mu_4 < 1.80$ where the two innermost square-QAM rings have squared-radius ratio $5$, bounded below by the piecewise-linear lower-hull chords; all reported optima lie strictly inside this interior) with $(\nu(c), b(c))$ fixed by exact moment matching directly for finite-SNR $I(S;Y)$ strictly subsumes MB shaping ($b=0$) and matches the continuous capacity frontier $C(\gamma,\mu_4)$ to within $<0.01\text{ dB}$ across all tested $(\mu_4, R)$ (Table~\ref{tab:r1_shaping}). Furthermore, extracting discrete $K$-ring APSK constellations shows that compact \textbf{Shaped 32-APSK ($4+12+16$)} reaches within $0.00$--$0.02\text{ dB}$ of $C^\star$ at $\mu_4 = 1.32$ ($R \le 3.5\text{ b}$) and beats Uniform 64-QAM by $0.22$--$0.26\text{ dB}$ at $\mu_4 = 1.381$ with half the constellation size.
+
+\begin{table}[h]
+\centering
+\caption{Required communication SNR (dB) at matched sensing EISL ($\mu_4$) and target mutual information $R$ (bits/symbol) under finite-SNR-optimal quartic shaping (\texttt{experiments/isac\_finite\_snr\_shaping\_opt.py}, $D_4$-exact 2D Gauss--Hermite quadrature, moment errors $<10^{-13}$).}
+\label{tab:r1_shaping}
+\begin{tabular}{llcccc}
+\toprule
+EISL Target ($\mu_4$) & Constellation / Scheme & $R=2.0\text{ b}$ & $R=3.0\text{ b}$ & $R=3.5 / 4.0\text{ b}$ & $R=4.0 / 5.0\text{ b}$ \\
+\midrule
+\multicolumn{2}{l}{\emph{Reference: Gaussian Shannon Limit $\log_2(1+\gamma)$}} & $4.77$ & $8.45$ & $10.13$ / $11.76$ & $11.76$ / $14.91$ \\
+\midrule
+$\mu_4 = 1.320$ & Exact Frontier $C(\gamma, 1.320)$ & $5.00$ & $8.91$ & $10.70$ ($3.5\text{ b}$) & $12.40$ ($4.0\text{ b}$) \\
+(16-QAM EISL; & Uniform 16-QAM & $5.12$ & $9.30$ & $11.57$ ($3.5\text{ b}$) & infeasible \\
+MB infeasible) & Shaped 32-APSK ($4+12+16$) & $5.00$ & $8.91$ & $10.72$ ($3.5\text{ b}$) & $12.56$ ($4.0\text{ b}$) \\
+ & \textbf{Opt.\ Quartic 256-QAM} & $\mathbf{5.00}$ & $\mathbf{8.92}$ & $\mathbf{10.70}$ ($3.5\text{ b}$) & $\mathbf{12.40}$ ($4.0\text{ b}$) \\
+\midrule
+$\mu_4 = 1.381$ & Exact Frontier $C(\gamma, 1.381)$ & $4.94$ & $8.78$ & $12.22$ ($4.0\text{ b}$) & $15.47$ ($5.0\text{ b}$) \\
+(64-QAM EISL; & Uniform / MB($\nu=0$) 64-QAM & $5.03$ & $9.01$ & $12.62$ ($4.0\text{ b}$) & $16.14$ ($5.0\text{ b}$) \\
+MB degenerates) & Shaped 32-APSK ($4+12+16$) & $4.94$ & $8.79$ & $12.39$ ($4.0\text{ b}$) & infeasible \\
+ & \textbf{Opt.\ Quartic 256-QAM} & $\mathbf{4.94}$ & $\mathbf{8.78}$ & $\mathbf{12.22}$ ($4.0\text{ b}$) & $\mathbf{15.47}$ ($5.0\text{ b}$) \\
+\midrule
+$\mu_4 = 1.600$ & Exact Frontier $C(\gamma, 1.600)$ & $4.82$ & $8.55$ & $11.89$ ($4.0\text{ b}$) & $15.07$ ($5.0\text{ b}$) \\
+(mid-EISL; & MB 256-QAM ($\nu=0.95$) & $4.85$ & $8.60$ & $11.99$ ($4.0\text{ b}$) & $15.21$ ($5.0\text{ b}$) \\
+MB feasible) & \textbf{Opt.\ Quartic 256-QAM} & $\mathbf{4.82}$ & $\mathbf{8.55}$ & $\mathbf{11.89}$ ($4.0\text{ b}$) & $\mathbf{15.07}$ ($5.0\text{ b}$) \\
+\midrule
+$\mu_4 = 1.800$ & Exact Frontier $C(\gamma, 1.800)$ & $4.78$ & $8.47$ & $11.79$ ($4.0\text{ b}$) & $14.95$ ($5.0\text{ b}$) \\
+(near-Gauss) & MB 256-QAM ($\nu=2.00$) & $4.79$ & $8.48$ & $11.81$ ($4.0\text{ b}$) & $14.98$ ($5.0\text{ b}$) \\
+ & \textbf{Opt.\ Quartic 256-QAM} & $\mathbf{4.78}$ & $\mathbf{8.47}$ & $\mathbf{11.79}$ ($4.0\text{ b}$) & $\mathbf{14.95}$ ($5.0\text{ b}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Oversampling Phase Transition and Insufficient-Guard Waveforms ($N < M < 2N-1$)}\label{sec:phase_landscape}
+
+For a zero-guard periodic burst $\mathbf{y} = [\mU\mathbf{s}; \mathbf{0}_G] \in \C^M$ ($M = N + G$) with $M$-periodic autocorrelation $c_M[\ell] = \sum_{k \equiv \ell \pmod M} r_{\mathbf{x}}[k]$:
+
+\begin{theorem}[General-$M$ EISL Identity and Sharp Three-Regime Phase Transition]\label{thm:phase}
+For all $M \ge N$ and i.i.d.\ symbols with $\mathbb{E}[s_n]=\mathbb{E}[s_n^2]=0$, $\mathbb{E}[|s_n|^2]=1$, $\mathbb{E}[|s_n|^4]=\mu_4$:
+\begin{enumerate}
+  \item $\operatorname{E-ISL}_M(\mU) := \mathbb{E}[\sum_{\ell=1}^{M-1}|c_M[\ell]|^2] = N^2 - N(\mu_4-1) + M(\mu_4-2)\|\Ft_{M,N}\mU\|_4^4$, and $\|\Ft_{M,N}\F_N^H\|_4^4 = \frac{2N^2+1}{3M}$ for all $M > N$.
+  \item For $M=N$, $\max_{\U(N)} \|\Ft_{N,N}\mU\|_4^4 = N$; for $M \ge 2N-1$, $\max_{\U(N)} \|\Ft_{M,N}\mU\|_4^4 = \frac{2N^2+1}{3M}$, attained on $\mD_\theta \F_N^H \mPi \mPhi$.
+  \item For $N < M < 2N-1$, IDFT is not globally optimal; at $(3,4)$, the Gaussian-rational unitary $\mU_{3,4} = \frac{1}{6}\bigl(\begin{smallmatrix} 3-i & -3-i & 4 \\ 4 & 4 & -2i \\ 3+i & -3+i & -4 \end{smallmatrix}\bigr)$ attains $\frac{59}{36} > \frac{19}{12}$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Exact $G=1$ Householder Family, Gap-0 Proof at $(3,4)$, and $G=2$ Structure}
+
+\begin{theorem}[Exact $G=1$ Householder Waveform and Certified Upper Bound]\label{thm:householder}
+For $M = N+1$, let $\mD$ be the diagonal unitary mapping the missing column $\mathbf{f}_N$ of $\F_{N+1}$ to $\frac{1}{\sqrt{N+1}}\mathbf{1}_{N+1}$, let $\mH = \mI_{N+1} - 2\frac{\mathbf{v}\mathbf{v}^T}{\|\mathbf{v}\|_2^2}$ with $\mathbf{v} = \mathbf{e}_0 + \frac{1}{\sqrt{N+1}}\mathbf{1}_{N+1}$ (mapping $\mathbf{e}_0 \mapsto -\frac{1}{\sqrt{N+1}}\mathbf{1}_{N+1}$), and let $\mC_H$ be its last $N$ columns. Then $\mU_H := \Ft_{N+1,N}^H \mD^H \mC_H \in \U(N)$ is an exact first-order stationary point for all $N \ge 2$, attaining
+\begin{equation}\label{eq:householder_val}
+  f^\star_H(N) := \|\Ft_{N+1,N}\mU_H\|_4^4 = \frac{N}{(N+1)^2} + \frac{\bigl(N - 1 + \frac{1}{\sqrt{N+1}}\bigr)^4 + (N-1)\bigl(1 - \frac{1}{\sqrt{N+1}}\bigr)^4}{N^3},
+\end{equation}
+with $f^\star_H(3) = \frac{59}{36}$ (same $|\cdot|$-orbit as $\mU_{3,4}$), $f^\star_H(4) = \frac{17+3\sqrt{5}}{10}$, $f^\star_H(8) = \frac{23}{4}$, strictly beating OFDM for all $N \ge 3$ with asymptotic ratio $f^\star_H(N)/\mathrm{OFDM} \to \frac{3}{2}$ ($+50\%$; 16-QAM EISL gain $+0.89\text{ dB}$ at $N=8$). Moreover, exact rational enumeration (\texttt{verification/verify\_insufficient\_guard.py}) certifies $\max_{\U(N)}\|\Ft_{N+1,N}\mU\|_4^4 \le \frac{N^2-N+1}{N+1}$ for $2 \le N \le 39$.
+\end{theorem}
+
+\begin{theorem}[Exact Gap-0 Global Optimality at $(3,4)$, Real-Subspace Theorem, and Exact $(4,6)$ Structure]\label{thm:guard_exact}
+\begin{enumerate}
+  \item \textbf{Gap-0 Global Optimality at $(3,4)$:} $\max_{\mU\in\U(3)} \|\Ft_{4,3}\mU\|_4^4 = \frac{59}{36}$, attained by $\mU_{3,4}$ and $\mU_H$. \emph{Proof} (verified in \texttt{verification/verify\_guard\_bounds.py}): Writing $\mC = \mB_0 \mathbf{V}$ with the $4\times 3$ Walsh basis $\mB_0$ of $\mathbf{1}_4^\perp$ gives $\|\mB_0\mathbf{V}\|_4^4 = \frac{3}{4} + \sum_{j=0}^2\sum_{a<b} (R_j)_{ab}^2$ for $R_j = \RePart(\mathbf{v}_j \mathbf{v}_j^H) \in \mathbb{S}_+^3$ ($\Tr R_j = 1$, $\sum_j R_j = \mI_3$). Every extreme point of this spectrahedron has rank $(1,1,1)$ (tangent-face dimension $\ge 9 > 8$ rules out $\min r_j \ge 2$, while rank-$1$ $R_2$ reduces to 2D), proving exact $\U(3)\to\mathcal{O}(3)$ collapse: $\max_{\U(3)} = \max_{\mathcal{O}(3)} = \frac{9}{4} - \frac{1}{2}\min_{\mathbf{V}\in SO(3)} \|\mathbf{V}\|_4^4$. On $S^3$ with $x_i = q_i^2 \in \Delta_3$, $\|\mathbf{V}(q)\|_4^4 = 3 - 16e_2 + 64e_2^2 - 96e_3 + 768e_4 \ge \frac{11}{9}$ (by Lagrange cubic analysis over the 6 symmetry subcases of $\Delta_3$, verified symbolically in \texttt{verify\_guard\_bounds.py}), giving $\frac{9}{4} - \frac{11}{18} = \frac{59}{36}$. (An independent degree-5 simplex SOS SDP provides a numerical bound $\le 1.65000004$.)
+  \item \textbf{Universal Midpoint-Phase Real-Subspace Theorem:} For every $M > N$ ($G = M - N$), $\mD_{M,G} = \operatorname{diag}(e^{-\pi i (G+1) k / M})$ pairs the $G$ missing DFT columns into complex-conjugate pairs, so $\mD_{M,G}\operatorname{range}(\Ft_{M,N})$ always admits a purely real orthonormal basis.
+  \item \textbf{Exact Algebraic $(4,6)$ Maximizer ($G=2$):} Under $\mD_{6,2}$, an explicit 1-parameter real family $\mC(\theta)$ yields $J(\theta) = \frac{5}{4} + \frac{1}{6}\cos 2\theta + \frac{1}{3}\sin 2\theta - \frac{1}{4}\cos 4\theta$, whose maximum $J^\star_{4,6} = 1.84373978766\dots$ is the largest real root of the irreducible quartic $186624\lambda^4 - 917568\lambda^3 + 1636452\lambda^2 - 1259208\lambda + 353071 = 0$, verified as a Morse--Bott strict local maximum on $\U(4)$ (inertia $(0,4,12)$, $\|\operatorname{grad}_R\| = 3.95\times 10^{-42}$).
+\end{enumerate}
+\end{theorem}
+
+In contrast to $M=2N$, at $(N,M)=(8,10)$ ($G=2$) multi-start Polar-MM + Newton numerically uncovers \textbf{three distinct strict local maxima (modulo the $N$-dimensional phase orbit)} ($4.6478$, $4.6265$, $4.5587$, all with nullity $8$), demonstrating that the landscape is non-benign in $N < M < 2N-1$.
+
+\section{Unconditional All-$N$ 2D Delay--Doppler Ambiguity EISL Extension}\label{sec:delay_doppler}
+
+For delay $k \in \{-(N-1),\dots,N-1\}$ and Doppler $d \in \{0,\dots,P-1\}$ ($P \ge N$), let $A_{\mathbf{x}}(k, d) := \sum_n x_n x_{n-k}^* e^{-j 2\pi d n / P} = \mathbf{s}^H \mB_{k,d} \mathbf{s}$.
+
+\begin{theorem}[2D Column-Ambiguity Reduction, Volume Invariance, and Duality]\label{thm:2d_eisl}
+For $\mathbf{x} = \mU\mathbf{s}$ with i.i.d.\ zero-mean unit-variance $\mathbf{s}$ satisfying $\mathbb{E}[s^2]=0$ (regardless of whether $\mathbb{E}[s^4]\ne 0$):
+\begin{enumerate}
+  \item $\mathbb{E}[\sum_{k,d} w(k,d)|A_{\mathbf{x}}(k,d)|^2] = C_{\mathrm{inv}}(w) + (\mu_4-2)\sum_{j=0}^{N-1}\sum_{k,d} w(k,d)|A_{\mathbf{u}_j}(k,d)|^2$, where $C_{\mathrm{inv}}(w)$ is $\mU$-independent.
+  \item For $P \ge N$ and $w \equiv 1$, $\sum_{k,d}|A_{\mathbf{u}}(k,d)|^2 = P\|\mathbf{u}\|_2^4$ (full-plane volume invariance).
+  \item For $w(k,d) = a(k)b(d)$ with $K(t) := \sum_{d=0}^{P-1} b(d) e^{-j2\pi d t/P}$, all-delay ($a\equiv 1$) gives $\sum_{k,d} b(d)|A_{\mathbf{u}}(k,d)|^2 = \sum_t K(t)|r_{\mathbf{u}}[t]|^2$, and in general $J_{a,K}(\mathbf{u}) = J_{K,a}(\mathbf{u})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[All-$N$, All-$L$ Analytic SOS Identity and Monotone 2D Doppler Optimality]\label{thm:2d_all_N}
+For every $N \ge 2$ and every $L \in \{1,\dots,N-1\}$, let $P_{N,L}(\mathbf{x}) := \bigl(\sum_{m=0}^{N-1} d_m^{(N,L)} x_m^2\bigr)\|\mathbf{x}\|_2^2 - 2\sum_{k=1}^L\bigl(\sum_{n=k}^{N-1} x_n x_{n-k}\bigr)^2$ with the unique stationary weights $d_m^{(N,L)}$ ($\sum_m d_m^{(N,L)} = \frac{2}{N}\sum_{k=1}^L (N-k)^2$). Setting $y_m = x_m^2$, centered prefix sums $P_m = \sum_{j=0}^{m-1}(y_j - \frac{1}{N}\sum_r y_r)$, and reflection even/odd parts $E_m = \frac{P_m + P_{N-m}}{2}$, $O_m = \frac{P_m - P_{N-m}}{2}$, we have for all $\mathbf{x} \in \R^N$:
+\begin{align}
+  P_{N,L}(\mathbf{x}) \equiv\;
+  &\sum_{k=1}^L\sum_{k \le n < m \le N-1}\left[2\frac{m-n}{N}(x_n x_m - x_{n-k} x_{m-k})^2 + 2\left(1-\frac{m-n}{N}\right)(x_n x_{m-k} - x_{n-k} x_m)^2\right] \nonumber\\
+  &+ \frac{2}{N}\sum_{k=1}^L\left[\sum_{r=1}^{N-k-1}(E_{r+k}-E_r)^2 + (k+1)E_k^2\right] \nonumber\\
+  &+ \frac{2}{N}\left[\sum_{k=1}^L\sum_{\substack{1\le r\le N-k-1 \\ r+k > L}}(O_{r+k}-O_r)^2 + \left(\sum_{k=1}^L O_k\right)^2 + \sum_{k=1}^L(L-k+1)O_k^2\right] \;\ge\; 0, \label{eq:all_N_L_sos}
+\end{align}
+with equality iff $|x_0| = \dots = |x_{N-1}|$ (verified symbolically in \texttt{verification/verify\_2d\_all\_N\_sos.py}; at $L=N-1$,~\eqref{eq:all_N_L_sos} also gives a 15-line proof of Lemma~\ref{lem:key} without case splits). Consequently, setting the boundary convention $K(N) := 0$, Abel summation $\sum_{t=1}^{N-1} K(t)|r_{\mathbf{u}}[t]|^2 = \sum_{L=1}^{N-1}(K(L)-K(L+1))\sum_{t=1}^L |r_{\mathbf{u}}[t]|^2$ implies that for \textbf{every $N \ge 2$} and \textbf{every} symmetric nonnegative Doppler kernel monotone nonincreasing on $t \in \{1, \dots, N-1\}$, i.e.\ $K(1) \ge K(2) \ge \dots \ge K(N-1) \ge 0$ (which holds for all periodic discrete Gaussian, Fej\'er/Bartlett, and exponential kernels whenever $P \ge 2N - 1$),
+\[
+  \sum_{j=0}^{N-1}\sum_{k,d} b(d)|A_{\mathbf{u}_j}(k,d)|^2 \;\le\; N K(0) + \frac{2}{N}\sum_{t=1}^{N-1} K(t)(N-t)^2,
+\]
+with equality iff $\mU = \mD_\theta \F_N^H \mPi \mPhi$ whenever $K(1) > 0$. By time--frequency duality, the same holds for all zero-Doppler monotone nonincreasing delay windows, including every truncated delay band $|k| \le L$.
+\end{theorem}
+
+Sweeping $450$ 2D window configurations ($N \le 12$, \texttt{experiments/isac\_delay\_doppler\_eisl.py}) numerically confirms that OFDM strictly beats Single-Carrier, OTFS-like Kronecker bases, and AFDM/chirp-DFT bases across all nontrivial ($w>0$) all-delay Fej\'er/Gaussian Doppler windows, whereas restricting delay to $|k| \le 1,2$ under nonzero Doppler numerically triggers a sharp phase transition where time-localized waveforms beat OFDM by up to $+323.5\%$ ($N=12$).
+
+\section{General $M \times N$ Matrix Structure and Lean~4 Formalization}\label{sec:general_structure}
+
+For arbitrary $\mZ \in \C^{M\times N}$ ($M > N$) with rows $\mathbf{z}_m^H$, $(\mA^{\odot 3})_{m,n} = |A_{m,n}|^2 A_{m,n}$, and $\mG(\mQ) = \mZ^H(\mZ\mQ)^{\odot 3}$, the following are machine-verified in Lean~4.35.0 (\texttt{theory/L4UnitaryMax.lean}, zero \texttt{sorry}, standard axioms only):
+(1)~$\frac{1}{N}\sum_m \|\mathbf{z}_m\|_2^4 \le \|\mZ\mQ\|_4^4 \le \sum_m \|\mathbf{z}_m\|_2^4$ (upper equality iff every row of $\mZ\mQ$ is $1$-sparse);
+(2)~ambient convexity $\|\mZ\tilde{\mQ}\|_4^4 - \|\mZ\mQ\|_4^4 \ge 4\RePart\Tr(\mG(\mQ)^H(\tilde{\mQ}-\mQ))$, from which the polar fixed-point condition $\mS(\mQ^\star) = (\mZ\mQ^\star)^H(\mZ\mQ^\star)^{\odot 3} \succeq \mathbf{0}$ at global maximizers and monotonicity of Polar-MM follow.
+
+\emph{Lean~4 coverage scope:} \texttt{theory/OFDML4GlobalOpt.lean} formalizes $\sum_m d_m = \frac{2N^2+1}{3}$, nonnegativity and unit sum of $(\alpha,\gamma,\beta)$, positivity of $s_{ij}$, the unconditional Key Lemma for $N \in \{2,3\}$, and the reduction of Theorem~\ref{thm:main_ofdm} conditional on Lemma~\ref{lem:key}. \texttt{theory/ISAC2DAllNSOS.lean} formalizes the R6 weights, exact finite Abel summation and monotone-kernel upper bound (conditional on prefix bounds), $(3,4)$/$(8,9)$ Householder evaluations, and R1 moment-contraction bounds. The general-$N$ polynomial identity~\eqref{eq:sos_id}/\eqref{eq:all_N_L_sos}, $(3,4)$ spectrahedron collapse, and Hessian spectra are verified symbolically in SymPy rather than Lean.
+
+\section{Benign Landscape Analysis for CP-Free OFDM ($M = 2N$)}\label{sec:landscape}
+
+Equipping $\U(N)$ with the bi-invariant Frobenius metric, the Riemannian Hessian of $f(\mU) = \|\Ft_{2N}\mU\|_4^4$ at $\F_N^H$ in time-domain coordinates $\mathbf{\Xi} = \F_N^H\mathbf{\Omega}\F_N \in \mathfrak{u}(N)$ is the exact integer form $N^2 \operatorname{Hess} f(\F_N^H)[\mathbf{\Xi},\mathbf{\Xi}] = \sum_{|k|<N}\sum_p |\sigma_p([\mL_k,\mathbf{\Xi}])|^2 + \sum_{|k|<N}(N-|k|)\RePart\Tr(\mL_k[\mathbf{\Xi},[\mathbf{\Xi},\mC_k]])$.
+
+\begin{theorem}[Morse--Bott Nondegeneracy, Certified Spectral Gap, and $N=2$ Benign Landscape]\label{thm:landscape}
+\begin{enumerate}
+  \item Differentiating $2N f(\mU) = \sum_m d_m - \sum_j P_N(|\mathbf{u}_j|) - \sum_j T(\mathbf{u}_j)$ twice at $\F_N^H$ yields $\operatorname{Hess} f(\F_N^H) \preceq \mathbf{0}$, and strict positivity of $P_N''$ on $\mathbf{1}^\perp$ together with lag-$1$ phase-difference rigidity of $T''$ forces $\ker \operatorname{Hess} f(\F_N^H) = T_{\F_N^H}(\mathcal{O}^\star)$ of exact dimension $N+1$ for all $N \ge 2$.
+  \item $N^2\operatorname{Hess} f(\F_N^H)$ has purely integer eigenvalues ($\mathbb{Q}$-certified for $N \le 24$ in \texttt{verification/verify\_ofdm\_hessian\_closed\_form.py}), with exact spectral gap $\lambda_{\mathrm{gap}}(N) = -\frac{3N-2}{N^2}$ and Polar-MM local linear convergence rate $\rho_{\mathrm{MM}}(N) \le 1 - \frac{2(3N-2)}{3N^2+\mathbf{1}_{N\text{ odd}}}$ certified over $\mathbb{Q}$ for $N \le 24$ (and the lag-1 ramp eigenvector $v_{n,n+1} = 2n-(N-2)$ attaining $-\frac{3N-2}{N^2}$ verified for $N=3..40$).
+  \item At $N=2$, $f(\mU) = \frac{1}{2} + p(1-p)$ ($p = |U_{00}|^2$) and $\|\operatorname{grad} p\|_F^2 = 4p(1-p)$, proving zero spurious local maxima.
+\end{enumerate}
+\end{theorem}
+
+\begin{conjecture}[Benign Landscape for CP-Free OFDM ($N \ge 3$)]
+For every $N \ge 3$, every second-order stationary point of $\|\Ft_{2N}\mU\|_4^4$ on $\U(N)$ lies in $\mD_\theta \F_N^H \mPi \mPhi$.
+\end{conjecture}
+
+Multi-start Polar-MM ($275/275$ Haar starts, $N \le 8$) and Riemannian Newton critical-point censuses ($N \le 6$, \texttt{experiments/isac\_benign\_landscape.py}) numerically found zero spurious local maxima at $M=2N$; every non-optimal critical point had strictly positive Hessian index ($\ge 1$, including a degenerate strict saddle at $N=3$; cf.\ strict-saddle avoidance for gradient descent in~\cite{lee2016,panageas2017}).
+
+\section*{Acknowledgments and Disclosure of AI and Computational Assistance}
+Symbolic polynomial identities, exact rational enumerations, and numerical optimization experiments were assisted by Python/SymPy/CVXPY scripts and Lean~4.35.0 formal verification, with AI-assisted drafting and adversarial review used during manuscript preparation; all theorem statements, proof steps, and scope boundaries were audited and verified by the author.
+
+\appendix
+\section{Nine-Branch Faulhaber Evaluation for Lemma~\ref{lem:key}}\label{app:nine_branches}
+For $0 \le i < j \le N - 1$ with $i + j \le N - 1$ and $S_h = \frac{N-1-i-j}{N}$, the three group sums in Step~2 of Lemma~\ref{lem:key} split into nine quadratic sums:
+$T_{\mathrm{toep}}$ over $m \in [j+1, N-1-i]$, $m \in [N-i, N-1]$, and $n \in [j-i, j-1]$;
+$T_{\mathrm{cross}}$ over $k \in [1, i]$, $[1, N-1-i-j]$, and $[N-i-j, N-1-j]$ (bijectively equal to $T_{\mathrm{toep}}$ since $\gamma(K,D,S) = \alpha(D,K,S)$);
+and $T_{\mathrm{hank}}$ over $k \in [1, j-i-1]$, $[1, i]$, and $[j-i+1, j]$ with constant $S_h$. Applying Faulhaber's formula cancels all cubic terms in $(i,j)$ and leaves $2 s_{ij}$ identically (verified symbolically in \texttt{verification/verify\_ofdm\_l4\_proof.py}).
+
+\begin{thebibliography}{9}
+\bibitem{liu2024ofdm}
+F.~Liu, Y.~Zhang, Y.~Xiong, S.~Li, W.~Yuan, F.~Gao, S.~Jin, and G.~Caire,
+``CP-OFDM Achieves the Lowest Average Ranging Sidelobe Under QAM/PSK Constellations,''
+arXiv:2407.06691v3, 2025.
+
+\bibitem{xiong2026aperiodic}
+Y.~Xiong, F.~Liu, Y.-F.~Liu, S.~Jin, and J.~Zhang,
+``On the Optimality of OFDM for Aperiodic Ranging,''
+arXiv:2610.02843, 2026.
+
+\bibitem{prelov2004}
+V.~V.~Prelov and S.~Verd\'u,
+``Second-order asymptotics of mutual information,''
+\emph{IEEE Trans.\ Inf.\ Theory}, vol.~50, no.~8, pp.~1567--1580, Aug.~2004.
+
+\bibitem{boumal_blog}
+N.~Boumal,
+``Maximizing the 4-norm over orthogonal matrices has a benign landscape,''
+\emph{Race to the bottom} (blog), \url{https://www.racetothebottom.xyz/posts/four-norm-orthogonal/}.
+
+\bibitem{jin2026l4}
+D.~Jin,
+``Local Maxima of the Entrywise $\ell_4$ Norm on the Orthogonal Group,''
+arXiv:2607.12431, 2026.
+
+\bibitem{lee2016}
+J.~D.~Lee, M.~Simchowitz, M.~I.~Jordan, and B.~Recht,
+``Gradient descent only converges to minimizers,''
+in \emph{Proc.\ COLT}, PMLR vol.~49, pp.~1246--1257, 2016.
+
+\bibitem{panageas2017}
+I.~Panageas and G.~Piliouras,
+``Gradient descent only converges to minimizers: Non-isolated critical points and invariant regions,''
+in \emph{Proc.\ ITCS}, LIPIcs vol.~67, pp.~2:1--2:12, 2017.
+\end{thebibliography}
+
+\end{document}

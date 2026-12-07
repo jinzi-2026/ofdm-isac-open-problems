@@ -1,0 +1,648 @@
+\documentclass[11pt,onecolumn]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{remark}{Remark}
+
+\newcommand{\U}{\mathbb{U}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbf{F}}
+\newcommand{\mU}{\mathbf{U}}
+\newcommand{\mQ}{\mathbf{Q}}
+\newcommand{\mZ}{\mathbf{Z}}
+\newcommand{\mA}{\mathbf{A}}
+\newcommand{\mB}{\mathbf{B}}
+\newcommand{\mC}{\mathbf{C}}
+\newcommand{\mD}{\mathbf{D}}
+\newcommand{\mE}{\mathbf{E}}
+\newcommand{\mG}{\mathbf{G}}
+\newcommand{\mH}{\mathbf{H}}
+\newcommand{\mI}{\mathbf{I}}
+\newcommand{\mJ}{\mathbf{J}}
+\newcommand{\mK}{\mathbf{K}}
+\newcommand{\mM}{\mathbf{M}}
+\newcommand{\mP}{\mathbf{P}}
+\newcommand{\mR}{\mathbf{R}}
+\newcommand{\mT}{\mathbf{T}}
+\newcommand{\mW}{\mathbf{W}}
+\newcommand{\mX}{\mathbf{X}}
+\newcommand{\mY}{\mathbf{Y}}
+\newcommand{\mPhi}{\mathbf{\Phi}}
+\newcommand{\mPsi}{\mathbf{\Psi}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Diag}{\operatorname{Diag}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\Srms}{S_{\mathrm{rms}}}
+\newcommand{\Brms}{B_{\mathrm{rms}}}
+\newcommand{\Uofdm}{\mathcal{U}_{\mathrm{OFDM}}}
+\newcommand{\Sym}{\mathcal{S}^{3L}}
+
+\title{Finite-$N$ Refutation and Uniform Large-$N$ Global Optimality of CP-OFDM for Ranging CRB}
+
+\author{Xingyuan Zhou\\Chien-Shiung Wu College, Southeast University}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In random-signaling Integrated Sensing and Communications (ISAC), Liu et al.~\cite{liu2026crb} posed Conjecture~1 asserting that Cyclic-Prefix Orthogonal Frequency Division Multiplexing (CP-OFDM, $\mU = \F_N^H$) globally minimizes the conditional expected ranging Cram\'er--Rao Bound (CRB) $\mathbb{E}[f(\mU,\mathbf{s}) \mid \Omega_N(\mU)]$ over the entire unitary group $\U(N)$ for every sub-Gaussian constellation ($\kappa := \mathbb{E}[|s|^4] < 2$). We analyze this conjecture across both the finite-$N$ and large-$N$ regimes in seven modular results (\texttt{F1}--\texttt{F7}), refuting the literal finite-$N$ statement and establishing uniform large-$N$ global optimality (unconditionally for $L \in \{1,2\}$ and Lebesgue-almost everywhere for $L \ge 3$):
+
+(1)~\textbf{Sharp Finite-$N$ Refutation \& Hard-Threshold Truncation Paradox (Section~\ref{sec:finite_N}, \texttt{F1}):} Literal finite-$N$ Conjecture~1 is \emph{false}. For \emph{every} finite $N \ge 4$ and $L=1$, we construct an explicit uniform 8-point two-ring QPSK constellation $\mathcal{S}_\varepsilon \subset \C\setminus\{0\}$ (satisfying Assumptions~1--3 with $\kappa(\varepsilon) < 2$) and a $\pi/4$-shifted \texttt{block2x2} unitary $\mU$ with $\mJ(\mU,\mathbf{s}) \succ \mathbf{0}$ everywhere such that $\mathbb{E}[f(\mU,\mathbf{s})] < \mathbb{E}[f(\F_N^H,\mathbf{s})]$ strictly (with $O(1/N)$ asymptotic CRB ratio as $\varepsilon \to 0^+$; exact 16-QAM enumeration also refutes $N=4$ on $\Omega_4$). Moreover, even for constant-modulus QPSK ($\kappa=1$) at $N=5$, conditioning on the waveform-dependent set $\Omega_5(\mU) = \{\|\mZ\|_2 < \rho\}$ induces a first-order truncation bias yielding $\mathbb{E}[f(\mU,\mathbf{s}) \mid \Omega_5(\mU)] / f(\bar{\mJ}) = 214/221 < 1$ strictly below the Jensen lower bound for every $\rho \in (z_1, 1)$ ($z_1 \approx 0.766804$).
+
+(2)~\textbf{Exact Perturbation Analysis \& Repair of Multi-Target $\mu_{nm}$ Curvature (Section~\ref{sec:perturbation}, \texttt{F2}, \texttt{F3}, \texttt{F5}):} For $L=1$, we derive exact closed-form two-sided bounds $c_1(2-\kappa)N^{-3}\Srms(\mU) \le \Delta_2(\mU) \le c_2(2-\kappa)N^{-3}\Srms(\mU)$ with asymptotically sharp constants $c_1 = 36/\pi^2$ and $c_2 = 468/\pi^2$, prove strict phase-invariance of the 3rd-order moment tensor $M_3$ under Assumptions~1--3 alone (while exhibiting genuine 4th-order phase dependence via $\mathbb{E}[s^4], \mathbb{E}[s^2|s|^2]$), and establish uniform $|\Delta_3(\mU)| = O(N^{-4}\Srms(\mU))$ for all $L \ge 1$. We identify an unproved projection step in Appendix~D (line~1312) of~\cite{liu2026crb}—demonstrating $\mu_{nm} = \Theta(N^{-7}) = o(N^{-5})$ when $\tau_2 = N/2 - 1$ scales with $N$—and repair it for fixed targets via a Block-Schur Rosetta Stone identity, proving uniform $\mu_{nm} \ge \frac{\gamma}{2}N^{-3}(f_n - f_m)^2$ \emph{unconditionally} for all $L \in \{1,2\}$ and for all integer arithmetic progressions and Lebesgue-almost every $\bm{\tau} \in \R^L_{\mathrm{dist}}$ when $L \ge 3$.
+
+(3)~\textbf{Large-$N$ Uniform Global Optimality via $C^2$ Birkhoff--Rearrangement Coupling (Section~\ref{sec:main_thm}, \texttt{F4}, \texttt{F6}):} Introducing a globally $C^\infty$ matrix regularization $f_\Phi(\mU,\mathbf{s}) = \Tr(\tilde{\mT}_N \Phi(\tilde{\mZ}(\mU)))$ matching $f(\mU,\mathbf{s})$ on $\|\tilde{\mZ}\|_F \le 1/2$, we develop a single-regime $C^2$ Birkhoff--Rearrangement coupling that bounds $|\Delta_{\ge 4}(\mU)| \le C_4 N^{-4}\Srms(\mU)$ uniformly over $\U(N)$, absorbing all complex-phase-dependent 4th-order terms. For every fixed non-degenerate multi-target geometry ($\gamma > 0$) and fixed sub-Gaussian constellation ($\kappa < 2$), there exists $N_0(\mathcal{S},\bm{\tau},\bm{\beta},\Phi)$ independent of $\mU$ and $\sigma^2$ such that for all $N \ge N_0$ and all $\mU \in \U(N)$, $\mathbb{E}[f_\Phi(\mU,\mathbf{s})] \ge \mathbb{E}[f_\Phi(\F_N^H,\mathbf{s})] + \frac{\gamma}{4}(2-\kappa)N^{-3}\Srms(\mU)$, with equality if and only if $\mU \in \Uofdm$.
+
+(4)~\textbf{Uniform Exponential Bridge to $\mathbb{E}[f(\mU,\mathbf{s}) \mid \Omega_N(\mU)]$ (Section~\ref{sec:bridge}, \texttt{F7}):} Using de la Pe\~na--Montgomery-Smith decoupling and conditional Hoeffding bounds, we prove $|\mathbb{E}[f(\mU,\mathbf{s}) \mid \Omega_N(\mU)] - \mathbb{E}[f_\Phi(\mU,\mathbf{s})]| \le C_1 N^{-1} e^{-c_1 N}$ uniformly over $\U(N)$. Consequently, for all $N \ge N_0'$, CP-OFDM strictly beats \emph{every} $\mU \in \U(N)$ with $\Srms(\mU) > C_2 N^2 e^{-c_1 N}$ on the exact original conditional objective of~\cite{liu2026crb}, while discrete boundary-crossing jumps explain why the exponentially tiny $e^{-c_1 N}$-neighborhood cannot be removed under hard thresholding.
+\end{abstract}
+
+%=============================================================================
+\section{Introduction and Problem Setup}\label{sec:intro}
+%=============================================================================
+
+In communication-centric ISAC with random data signaling, an i.i.d.\ symbol vector $\mathbf{s} = (s_1,\dots,s_N)^T \in \mathcal{S}^N$ is modulated by a unitary matrix $\mU \in \U(N)$ into the time-domain frame $\mathbf{x} = \mU\mathbf{s}$ with cyclic prefix (CP). Following Liu et al.~\cite{liu2026crb} (building on~\cite{liu2024ofdm}), we adopt the exact multi-target ranging model:
+\begin{itemize}
+\item \textbf{Constellation:} A finite alphabet $\mathcal{S} \subset \C\setminus\{0\}$ equipped with the uniform probability measure (or more generally a discrete measure with centrally symmetric weights $p(s) = p(-s)$) satisfying:
+  \begin{itemize}
+  \item \emph{Assumption~1 (Unit Power):} $\mathbb{E}[|s|^2] = 1$, with $0 < r_{\min} := \min_{s\in\mathcal{S}}|s| \le 1 \le r_{\max} := \max_{s\in\mathcal{S}}|s| < \infty$.
+  \item \emph{Assumption~2 (Second-Order Symmetry):} $\mathbb{E}[s] = 0$ and $\mathbb{E}[s^2] = 0$.
+  \item \emph{Assumption~3 (Ring Central Symmetry):} On every amplitude ring $\mathcal{S}_\rho := \{s \in \mathcal{S} : |s|^2 = \rho\}$, $s \in \mathcal{S}_\rho \implies -s \in \mathcal{S}_\rho$ (with equal weight), so all odd moments vanish and $\mathbb{E}[s \mid |s|^2] = 0$.
+  \item \emph{Strict Sub-Gaussianity:} Kurtosis $\kappa := \mathbb{E}[|s|^4] < 2$, and sixth radial moment $\mu_6 := \mathbb{E}[|s|^6]$.
+  \end{itemize}
+  Notice that Assumptions~1--3 do \emph{not} impose 4-fold rotational symmetry or circularity ($\mathbb{E}[s^4]$ and $\mathbb{E}[s^2|s|^2]$ need not vanish).
+\item \textbf{Frequency-Domain Representation:} Let $\F_N \in \U(N)$ be the unitary DFT matrix, $\mQ := \mU^H \F_N^H \in \U(N)$, and $\mB := |\mQ|^2$ (entrywise squared modulus, $B_{kn} = |Q_{kn}|^2$, doubly stochastic with columns $\mathbf{b}_n$). The subcarrier power vector is $w_n := |(\mQ^H\mathbf{s})_n|^2 \ge 0$ ($n=1,\dots,N$), with centered fluctuation $g_n = \delta_n := w_n - 1$ and $\xi_k := |s_k|^2 - 1$. CP-OFDM corresponds to $\mU = \F_N^H$ ($\mQ = \mB = \mI_N$, $w_n = |s_n|^2$), and its equivalence orbit is
+  \[
+    \Uofdm := \left\{\F_N^H \mD \mP : \mD \text{ unitary diagonal},\; \mP \text{ permutation}\right\}.
+  \]
+  On the normalized frequency grid $f_n := \frac{n-1}{N} \in [0,1]$ ($n=1,\dots,N$), let $F_k$ be a discrete random variable taking value $f_n$ with probability $B_{kn}$. The aggregate RMS bandwidth spread of $\mU$ is
+  \begin{equation}\label{eq:Srms}
+    \Srms(\mU) := \sum_{k=1}^N \Brms(\mathbf{u}_k)^2 = \sum_{k=1}^N \Var(F_k) = \sum_{1 \le n < m \le N} (f_n - f_m)^2 \mathbf{b}_n^T \mathbf{b}_m \ge 0,
+  \end{equation}
+  which vanishes if and only if $\mU \in \Uofdm$.
+\item \textbf{Multi-Target FIM and Ranging CRB:} Fix $L \ge 1$ targets ($N > 3L$) with distinct delays $\bm{\tau} = (\tau_1,\dots,\tau_L) \in \R^L_{\mathrm{dist}} := \{\bm{\tau} \in \R^L : \tau_k \ne \tau_\ell \text{ for } k \ne \ell\}$, nonzero complex amplitudes $\bm{\beta} = (\beta_1,\dots,\beta_L) \in (\C\setminus\{0\})^L$, and AWGN variance $\sigma^2 > 0$. With steering vector $\mathbf{e}(x) := [e^{-j2\pi x\tau_1},\dots,e^{-j2\pi x\tau_L}]^T \in \C^L$, $\mB_\beta := \Diag(\beta_1,\dots,\beta_L)$, and conjugated Jacobian column $\mathbf{h}(x) := [j2\pi x\,\mB_\beta^*\mathbf{e}(x)^*;\; \mathbf{e}(x)^*;\; -j\mathbf{e}(x)^*] \in \C^{3L}$, the matrix $\mH = [\mH_\tau, \mH_a, j\mH_a] \in \C^{N \times 3L}$ has $n$-th row $\mathbf{h}(f_n)^H$. Setting $\mC(x) := \frac{2}{\sigma^2}\RePart(\mathbf{h}(x)\mathbf{h}(x)^H) \in \Sym_+$ and $\mC_n := \mC(f_n)$, the Fisher information matrix (FIM), mean FIM, and normalized perturbations are
+  \[
+    \mJ(\mU,\mathbf{s}) = \frac{2}{\sigma^2}\RePart\!\big(\mH^H\Diag(\mathbf{w})\mH\big) = \sum_{n=1}^N w_n\mC_n, \qquad \bar{\mJ} = \sum_{n=1}^N \mC_n,
+  \]
+  \[
+    \mZ(\mU,\mathbf{s}) := \bar{\mJ}^{-1}\big(\mJ(\mU,\mathbf{s}) - \bar{\mJ}\big), \qquad \tilde{\mZ}(\mU,\mathbf{s}) := \bar{\mJ}^{-1/2}\big(\mJ(\mU,\mathbf{s}) - \bar{\mJ}\big)\bar{\mJ}^{-1/2} \in \Sym.
+  \]
+  With delay selector $\mT_\tau := [\mI_L, \mathbf{0}_{L\times 2L}]$ and $\mT := \mT_\tau^T\mT_\tau = \operatorname{diag}(\mI_L, \mathbf{0}_{2L})$, the instantaneous ranging CRB and high-probability conditioning set (for fixed $\rho \in (0,1)$) are
+  \begin{equation}\label{eq:obj}
+    f(\mU,\mathbf{s}) := \Tr\!\big(\mT\mJ(\mU,\mathbf{s})^{-1}\big), \qquad \Omega_N(\mU) := \left\{\mathbf{s} \in \mathcal{S}^N : \|\mZ(\mU,\mathbf{s})\|_2 < \rho\right\}.
+  \end{equation}
+\end{itemize}
+
+\begin{conjecture}[Conjecture~1 of Liu et al.~\cite{liu2026crb}]\label{conj:liu}
+Under Assumptions~1--3 with $\kappa < 2$, for all $\mU \in \U(N)$,
+\[
+  \mathbb{E}\!\left[f(\mU,\mathbf{s}) \mid \Omega_N(\mU)\right] \;\ge\; \mathbb{E}\!\left[f(\F_N^H,\mathbf{s}) \mid \Omega_N(\F_N^H)\right].
+\]
+\end{conjecture}
+
+Liu et al.~\cite{liu2026crb} proved Conjecture~\ref{conj:liu} asymptotically for $\alpha$-frequency-spread waveforms ($\Srms(\mU) \ge c_0 N^\alpha$, $\alpha > 0$) by truncating the Neumann expansion at second order, leaving global optimality over all $\mU \in \U(N)$ open. Table~\ref{tab:resolution} summarizes our main results on Conjecture~\ref{conj:liu}.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of results on Conjecture~1 of~\cite{liu2026crb} across finite-$N$ and large-$N$ regimes.}
+\label{tab:resolution}
+\footnotesize
+\begin{tabular}{@{}llp{6.6cm}l@{}}
+\toprule
+\textbf{Regime / Objective} & \textbf{Verdict} & \textbf{Key Mechanism / Bound} & \textbf{Source} \\
+\midrule
+Finite $N \ge 4$, uncond.\ $\mathbb{E}[f]$ & \textbf{Refuted} & Two-ring QPSK $\mathcal{S}_\varepsilon$ + \texttt{block2x2}, ratio $O(1/N)$; 16-QAM $N=4$ & Sec.~\ref{sec:finite_N} (\texttt{F1}) \\
+Finite $N = 5$, QPSK on $\Omega_5$ & \textbf{Refuted} & $\mathbf{H}_4$ on $\{1,2,3,5\}$: $\mathbb{E}[f\mid\Omega_5]/f(\bar{\mJ}) = 214/221 < 1$ & Sec.~\ref{sec:finite_N} (\texttt{F1}) \\
+Large $N$, smooth $f_\Phi$, fixed $L \ge 1$ & \textbf{Proved} & Margin $\ge \frac{\gamma}{4}(2-\kappa)N^{-3}\Srms(\mU)$; eq.\ iff $\mU \in \Uofdm$ & Sec.~\ref{sec:main_thm} (\texttt{F4,F6}) \\
+Large $N$, orig.\ $\mathbb{E}[f \mid \Omega_N]$ & \textbf{Proved$^\star$} & Uniform $O(N^{-1}e^{-c_1 N})$ bridge; holds for $\Srms > C_2 N^2 e^{-c_1 N}$ & Sec.~\ref{sec:bridge} (\texttt{F7}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=============================================================================
+\section{Sharp Finite-\texorpdfstring{$N$}{N} Boundary and Hard-Threshold Truncation Paradox}\label{sec:finite_N}
+%=============================================================================
+
+We first show that both the large-$N$ regime (for fixed $\mathcal{S}$) and care in regularizing/conditioning the CRB are strictly necessary.
+
+\begin{lemma}[Exact $L=1$ Closed-Form Ranging CRB]\label{lem:L1_crb}
+Let $L = 1$, $\tau_1 \in \R$, $\beta_1 \in \C\setminus\{0\}$, $\sigma^2 > 0$, and $\mathbf{w} \in [0,\infty)^N$. Set $W(\mathbf{w}) := \sum_{n=1}^N w_n$, $\bar{f}_{\mathbf{w}} := W(\mathbf{w})^{-1}\sum_{n=1}^N w_n f_n$ (for $W(\mathbf{w}) > 0$), and
+\[
+  D(\mathbf{w}) := \sum_{n=1}^N w_n(f_n - \bar{f}_{\mathbf{w}})^2 = \sum_{n=1}^N w_n f_n^2 - \frac{\big(\sum_{n=1}^N w_n f_n\big)^2}{W(\mathbf{w})} = \frac{1}{2 W(\mathbf{w})}\sum_{n,m=1}^N w_n w_m(f_n - f_m)^2.
+\]
+Then $\mJ(\mU,\mathbf{s})$ is independent of $\tau_1$, and $\mJ(\mU,\mathbf{s}) \succ \mathbf{0}$ if and only if $W(\mathbf{w}) > 0$ and $D(\mathbf{w}) > 0$ (equivalently, $\mathbf{w}$ has at least two strictly positive entries). Whenever $\mJ(\mU,\mathbf{s}) \succ \mathbf{0}$,
+\begin{equation}\label{eq:L1_crb}
+  f(\mU,\mathbf{s}) = \frac{\sigma^2}{8\pi^2|\beta_1|^2}\cdot\frac{1}{D(\mathbf{w})}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Writing $\beta_1 = \beta_a + j\beta_b$, $|e^{-j2\pi f_n \tau_1}|^2 = 1$ cancels $\tau_1$ identically in $\mM := \RePart(\mH^H\Diag(\mathbf{w})\mH)$:
+\[
+  \mM = \begin{pmatrix} 4\pi^2|\beta_1|^2\sum w_n f_n^2 & 2\pi\beta_b\sum w_n f_n & -2\pi\beta_a\sum w_n f_n \\ 2\pi\beta_b\sum w_n f_n & W(\mathbf{w}) & 0 \\ -2\pi\beta_a\sum w_n f_n & 0 & W(\mathbf{w}) \end{pmatrix}.
+\]
+The Schur complement of the lower-right block $W(\mathbf{w})\mI_2$ is $S_{11} = 4\pi^2|\beta_1|^2 D(\mathbf{w})$, so $\mM \succ \mathbf{0} \iff W(\mathbf{w}) > 0$ and $D(\mathbf{w}) > 0$, and $[\mJ^{-1}]_{1,1} = \frac{\sigma^2}{2}S_{11}^{-1}$ gives~\eqref{eq:L1_crb}.
+\end{proof}
+
+\begin{theorem}[Unconditional Refutation for Every Finite $N \ge 4$]\label{thm:R1a}
+For every integer $N \ge 4$, there exists a uniform 8-point constellation $\mathcal{S} \subset \C\setminus\{0\}$ satisfying Assumptions~1--3 with $\kappa < 2$, together with an explicit $\mU \in \U(N)$, such that for \emph{every} $L=1$ triple $(\tau_1 \in \R, \beta_1 \in \C\setminus\{0\}, \sigma^2 > 0)$:
+\begin{enumerate}
+\item $\mJ(\mU,\mathbf{s}) \succ \mathbf{0}$ and $\mJ(\F_N^H,\mathbf{s}) \succ \mathbf{0}$ for every $\mathbf{s} \in \mathcal{S}^N$ (both unconditional expectations are finite); and
+\item $\mathbb{E}[f(\mU,\mathbf{s})] < \mathbb{E}[f(\F_N^H,\mathbf{s})]$ strictly.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For $\varepsilon \in (0,1)$, define $c_\varepsilon := \sqrt{2/(1+\varepsilon^2)}$ and the uniform two-ring QPSK alphabet
+\[
+  \mathcal{S}_\varepsilon := c_\varepsilon\{\pm\varepsilon, \pm j\varepsilon, \pm 1, \pm j\} \subset \C\setminus\{0\}.
+\]
+Direct inspection confirms $0 \notin \mathcal{S}_\varepsilon$, Assumptions~1--3, and $\kappa(\varepsilon) = \frac{2(1+\varepsilon^4)}{(1+\varepsilon^2)^2} = 2 - \frac{4\varepsilon^2}{(1+\varepsilon^2)^2} < 2$. Set $M := \lfloor N/2 \rfloor \ge 2$, $\mG_0 := \frac{1}{\sqrt{2}}\begin{psmallmatrix} 1 & e^{j\pi/4} \\ 1 & -e^{j\pi/4} \end{psmallmatrix} \in \U(2)$, $\mQ^H := \operatorname{blkdiag}(\mG_0,\dots,\mG_0)$ (appending $1$ if $N$ is odd), and $\mU := \F_N^H\mQ^H$. Parameterizing $s_n = c_\varepsilon \varepsilon^{1-r_n} j^{\phi_n}$ ($r_n \in \{0,1\}$, $\phi_n \in \{0,1,2,3\}$ i.i.d.\ uniform), every pair $k \in \{1,\dots,M\}$ satisfies
+\[
+  w_{2k-1},\, w_{2k} = \frac{1}{2}\Big(|s_{2k-1}|^2 + |s_{2k}|^2 \pm \sqrt{2}\,\sigma_k |s_{2k-1}||s_{2k}|\Big) \ge \frac{2-\sqrt{2}}{4}\big(|s_{2k-1}|^2 + |s_{2k}|^2\big) > 0,
+\]
+where $\sigma_k \in \{-1,+1\}$ are i.i.d.\ uniform signs independent of $\mathbf{r}$. Thus $w_n > 0$ for all $n$ and all $\mathbf{s} \in \mathcal{S}_\varepsilon^N$, proving~(1) by Lemma~\ref{lem:L1_crb}.
+
+Since the state space $\{0,1\}^N \times \{0,1,2,3\}^N$ is finite and independent of $\varepsilon$, $\lim_{\varepsilon\to 0^+}$ commutes with $\mathbb{E}[\cdot]$. Let $V_N := \frac{N^2-1}{12N^2}$ and $A_m := \sum_{n=1}^N (f_n - f_m)^2 = N V_N + N(f_m - \bar{f})^2$, so $\sum_{m=1}^N A_m = 2N^2 V_N$.
+\begin{itemize}
+\item \emph{OFDM ($\mQ = \mI_N$):} Letting $K = \sum_{n=1}^N r_n$, states with $K \ge 2$ have $D(\mathbf{w}) \ge N^{-3}$ and contribute $0$ to $C_{\mathrm{OFDM}}(N) := \lim_{\varepsilon\to 0^+} \varepsilon^2 \mathbb{E}[1/D(\mathbf{w}_{\mathrm{OFDM}})]$. The state $K=0$ gives $\frac{1}{2NV_N}$ and each $K=1$ state ($r_m = 1$) gives $\frac{1}{2A_m}$. By Cauchy--Schwarz ($\sum_m A_m^{-1} \ge \frac{1}{2V_N}$),
+  \begin{equation}\label{eq:C_ofdm}
+    2^N C_{\mathrm{OFDM}}(N) = \frac{1}{2NV_N} + \sum_{m=1}^N \frac{1}{2A_m} \ge \frac{1}{2NV_N} + \frac{1}{4V_N} = \frac{3N(N+2)}{N^2 - 1}.
+  \end{equation}
+\item \emph{\texttt{block2x2} ($\mU$):} Any state with $r_n = 1$ for some $n \le 2M$ gives both paired weights $\ge \frac{2-\sqrt{2}}{4}c_\varepsilon^2$, so $D(\mathbf{w}) \ge \frac{(2-\sqrt{2})^2}{16N^3}$ and $\lim_{\varepsilon\to 0^+}\varepsilon^2/D(\mathbf{w}) = 0$. For $\mathbf{r} = \mathbf{0}$, $w_n = c_\varepsilon^2\varepsilon^2\tilde{w}_n$ with $\tilde{w}_{2k-1},\tilde{w}_{2k} = 1 \pm \sigma_k/\sqrt{2}$ (and $\tilde{w}_N = 1$ if $N$ is odd). For any $c \in \R$, Cauchy--Schwarz yields $\sum_{n=1}^N \tilde{w}_n(f_n - c)^2 \ge S(c) - (2N)^{-1/2}\sqrt{S(c)} =: g(S(c))$, where $S(c) := \sum_{n=1}^N (f_n - c)^2 \ge NV_N > \frac{1}{8N}$ and $g$ is increasing on $(\frac{1}{8N},\infty)$. Evaluating at $c = \bar{f}_{\tilde{\mathbf{w}}}$ (and at $c = f_N$ for the single odd-$N$ state $\mathbf{r} = \mathbf{e}_N$) gives
+  \begin{equation}\label{eq:C_blk}
+    2^N C_{\mathrm{blk}}(N) \le \frac{1}{2NV_N\big(1 - \sqrt{\frac{6}{N^2-1}}\big)} + \mathbf{1}_{N\text{ odd}}\cdot\frac{1}{2A_N\big(1 - \frac{1}{\sqrt{2NA_N}}\big)}.
+  \end{equation}
+\end{itemize}
+For $N=4$, $\sqrt{2/5} < 2/3 \implies 2^4 C_{\mathrm{blk}}(4) \le \frac{8}{5(1-\sqrt{2/5})} < \frac{24}{5} \le 2^4 C_{\mathrm{OFDM}}(4)$. For $N \ge 5$, $A_N - 3NV_N = \frac{(N-5)(N-1)}{12N} \ge 0$ and $\sqrt{6/(N^2-1)} \le 1/2$, so $2^N C_{\mathrm{blk}}(N) \le \frac{16N}{N^2-1} < \frac{21N}{N^2-1} \le \frac{3N(N+2)}{N^2-1} \le 2^N C_{\mathrm{OFDM}}(N)$. By Lemma~\ref{lem:L1_crb}, there exists $\varepsilon_0(N) \in (0,1)$ (independent of $\tau_1,\beta_1,\sigma^2$) such that $\mathbb{E}[f(\mU,\mathbf{s})] < \mathbb{E}[f(\F_N^H,\mathbf{s})]$ for all $\varepsilon \in (0,\varepsilon_0(N))$.
+\end{proof}
+
+\begin{remark}[Exact 16-QAM Refutation and Scaling of $\varepsilon_0(N)$]\label{rem:R1a}
+By~\eqref{eq:C_ofdm}--\eqref{eq:C_blk}, $C_{\mathrm{blk}}(N)/C_{\mathrm{OFDM}}(N) = O(1/N) \to 0$ as $\varepsilon \to 0^+$ (for $\varepsilon=0.01$, $\kappa=1.9996$, \texttt{block2x2} reduces $\mathbb{E}[f]$ by $-61.5\%$ at $N=4$ and $-77.9\%$ at $N=8$). Exact enumeration at $N=4, L=1$ also refutes Conjecture~\ref{conj:liu} for standard 16-QAM ($\kappa = 1.32$) on $\Omega_4(\mU)$ across all $\rho \in \{0.5, 0.7, 0.8, 0.9, 0.99\}$. Crucially, however, $\varepsilon_0(N) \to 0$ (so $\kappa(\varepsilon_0(N)) \to 2^-$) as $N \to \infty$, leaving open the \emph{fixed-constellation, large-$N$} regime resolved in Sections~\ref{sec:main_thm}--\ref{sec:bridge}.
+\end{remark}
+
+Even for constant-modulus QPSK ($\kappa = 1$), where OFDM achieves the exact Jensen lower bound $f(\bar{\mJ}) := \Tr(\mT\bar{\mJ}^{-1})$ deterministically, conditioning on the waveform-dependent set $\Omega_N(\mU)$ breaks Conjecture~\ref{conj:liu}. On $\Omega_N(\mU)$, $(\mI + \mZ)^{-1} = \mI - \mZ + \mZ^2(\mI+\mZ)^{-1}$ gives
+\begin{equation}\label{eq:trunc_bias}
+  \mathbb{E}[f(\mU,\mathbf{s}) \mid \Omega_N(\mU)] = f(\bar{\mJ}) - \Tr\!\big(\mT\,\mathbb{E}[\mZ \mid \Omega_N(\mU)]\,\bar{\mJ}^{-1}\big) + \Tr\!\big(\mT\,\mathbb{E}[\mZ^2(\mI+\mZ)^{-1} \mid \Omega_N(\mU)]\,\bar{\mJ}^{-1}\big),
+\end{equation}
+and the asymmetric spectral-norm cut $\{\|\mZ\|_2 < \rho\}$ can make the first-order bias strictly negative.
+
+\begin{theorem}[Constant-Modulus QPSK $\Omega_5$ Truncation Paradox]\label{thm:R1b}
+Let $N = 5$, $L = 1$, $\tau_1 = 0$, $\beta_1 = 1$, $\sigma^2 = 2$, and $\mathcal{S} = \{1, j, -1, -j\}$ (uniform QPSK, $\kappa = 1$). Let $\mU = \F_5^H\mQ^H \in \U(5)$, where $\mQ^H$ acts as the $4\times 4$ Walsh--Hadamard matrix
+\[
+  \mH_4 := \frac{1}{2}\begin{pmatrix} 1 & -1 & 1 & -1 \\ 1 & 1 & -1 & -1 \\ 1 & 1 & 1 & 1 \\ 1 & -1 & -1 & 1 \end{pmatrix}
+\]
+on coordinates $\{1,2,3,5\}$ (1-indexed) and as $1$ on coordinate $4$. Then for \emph{every} $\rho \in (z_1, 1)$, where
+\[
+  z_1 := \frac{7}{40\pi}\sqrt{\frac{25 + 20\pi^2 + \sqrt{625 + 1000\pi^2 + 144\pi^4}}{2}} \approx 0.76680424 < 1,
+\]
+we have $\Pr(\Omega_5(\mU)) = \frac{3}{8}$ and the exact rational ratio strictly below the Jensen bound:
+\begin{equation}\label{eq:214_221}
+  \mathbb{E}\!\left[f(\mU,\mathbf{s}) \mid \Omega_5(\mU)\right] = \frac{214}{221}\, f(\bar{\mJ}) \;<\; f(\bar{\mJ}) = \mathbb{E}\!\left[f(\F_5^H,\mathbf{s}) \mid \Omega_5(\F_5^H)\right].
+\end{equation}
+\end{theorem}
+\begin{proof}
+For OFDM with QPSK, $\mathbf{w} \equiv \mathbf{1}_5$, $\mZ \equiv \mathbf{0}$, and $f(\bar{\mJ}) = \frac{5}{8\pi^2}$. For $\mU$, exact enumeration of the $4^4 = 256$ equiprobable tuples $(s_1,s_2,s_3,s_5) \in \mathcal{S}^4$ (with $w_4 = 1$, $W(\mathbf{w}) = 5$) yields: (i)~64 tuples with $\mathbf{w}^{(0)} = (1,1,1,1,1)$, $\|\mZ\|_2 = 0$, $f/f(\bar{\mJ}) = 1$; (ii)~32 tuples with $\mathbf{w}^{(1)} = (\frac{5}{2}, \frac{1}{2}, \frac{1}{2}, 1, \frac{1}{2})$, giving $D(\mathbf{w}^{(1)}) = \frac{221}{500}$ vs.\ $5V_5 = \frac{200}{500}$ (so $f(\mathbf{w}^{(1)})/f(\bar{\mJ}) = \frac{200}{221} < 1$) and closed-form
+\[
+  \mZ(\mathbf{w}^{(1)}) = \begin{pmatrix} -\frac{7}{20} & 0 & \frac{7}{8\pi} \\ 0 & 0 & 0 \\ 0 & 0 & \frac{7}{10} \end{pmatrix}, \qquad \|\mZ(\mathbf{w}^{(1)})\|_2 = z_1 \approx 0.76680424 < 1;
+\]
+and (iii)~160 remaining tuples, all with $\|\mZ(\mathbf{w})\|_2 \ge z_2 \approx 1.069911 > 1$. Hence for every $\rho \in (z_1, 1)$, $\Omega_5(\mU)$ comprises precisely the $96$ tuples in (i)--(ii), yielding $\frac{64}{96}\cdot 1 + \frac{32}{96}\cdot\frac{200}{221} = \frac{214}{221}$.
+\end{proof}
+
+%=============================================================================
+\section{Perturbation Analysis and Multi-Target \texorpdfstring{$\mu_{nm}$}{mu\_nm} Non-Degeneracy}\label{sec:perturbation}
+%=============================================================================
+
+Define the second- and third-order expected CRB differences relative to CP-OFDM:
+\[
+  \Delta_2(\mU) := \mathbb{E}\!\left[\Tr\!\big(\mT(\mZ(\mU)^2 - \mZ(\F_N^H)^2)\bar{\mJ}^{-1}\big)\right] = (2-\kappa)\sum_{1 \le n < m \le N}\mu_{nm}\,\mathbf{b}_n^T\mathbf{b}_m,
+\]
+\[
+  \Delta_3(\mU) := -\mathbb{E}\!\left[\Tr\!\big(\mT(\mZ(\mU)^3 - \mZ(\F_N^H)^3)\bar{\mJ}^{-1}\big)\right], \qquad \mu_{nm} := \left\|\mT_\tau\bar{\mJ}^{-1}(\mC_n - \mC_m)\bar{\mJ}^{-1/2}\right\|_F^2.
+\]
+
+\subsection{Exact \texorpdfstring{$L=1$}{L=1} Second- and Third-Order Sharp Bounds (\texttt{F2})}\label{subsec:F2}
+
+For $L=1$, set $\bar{f} := \frac{N-1}{2N}$, $x_n := f_n - \bar{f} \in [-\frac{1}{2}, \frac{1}{2}]$, $\sigma_f^2 := \frac{1}{N}\sum_{n=1}^N x_n^2 = \frac{N^2-1}{12N^2}$, and let $X_k := F_k - \bar{f}$ (so $\Var(X_k) = \Brms(\mathbf{u}_k)^2$). Define the centered scalar fluctuations
+\begin{equation}\label{eq:uvt}
+  u(\mU) := \frac{1}{N\sigma_f^2}\sum_{n=1}^N \delta_n x_n^2, \qquad v(\mU) := \frac{1}{N\sigma_f}\sum_{n=1}^N \delta_n x_n, \qquad t := \frac{1}{N}\sum_{n=1}^N \delta_n = \frac{1}{N}\sum_{k=1}^N \xi_k,
+\end{equation}
+noting that $t$ is independent of $\mU$ by unitarity of $\mQ$.
+
+\begin{lemma}[Exact $L=1$ Resolvent Reduction]\label{lem:L1_resolvent}
+For $L=1$, arbitrary $(\tau_1, \beta_1, \sigma^2)$, $N \ge 2$, and $\mM_Z := \begin{psmallmatrix} u & -v \\ -v & t \end{psmallmatrix}$, every integer $r \ge 0$ satisfies
+\[
+  \Tr\!\big(\mT\mZ^r\bar{\mJ}^{-1}\big) = f(\bar{\mJ})\,[\mM_Z^r]_{1,1}, \qquad f(\bar{\mJ}) = \frac{\sigma^2}{8\pi^2|\beta_1|^2 N\sigma_f^2}.
+\]
+In particular, $[\mM_Z^2]_{1,1} = u^2 + v^2$, $[\mM_Z^3]_{1,1} = u^3 + 2uv^2 + tv^2$, and $f(\mU,\mathbf{s}) = f(\bar{\mJ})(1 + u - \frac{v^2}{1+t})^{-1}$.
+\end{lemma}
+\begin{proof}
+Rotating the $(a,b)$ subspace by $\arg(\beta_1)$ decouples coordinate~2 from $(1,3)$. Applying the congruence $\mE = \begin{psmallmatrix} 1 & 2\pi|\beta_1|\bar{f} \\ 0 & 1 \end{psmallmatrix}$ (which fixes $\mathbf{e}_1$ under $\mE^{-1}$) diagonalizes $\bar{\mJ}_{13}$ to $\frac{2}{\sigma^2}\operatorname{diag}(4\pi^2|\beta_1|^2 N\sigma_f^2, N)$, and similarity by $\mD = \operatorname{diag}(2\pi|\beta_1|\sigma_f, 1)$ transforms $\widetilde{\mZ}_{13}$ to $\mM_Z$ while preserving the $(1,1)$ entry.
+\end{proof}
+
+\begin{theorem}[Exact $L=1$ Second-Order Gap and Sharp Universal Constants]\label{thm:F2_delta2}
+Assume Assumptions~1--2 with $\kappa < 2$ and normalize $\frac{\sigma^2}{2|\beta_1|^2} = 1$ (general parameters scale linearly by $\frac{\sigma^2}{2|\beta_1|^2}$). For all $N \ge 2$ and all $\mU \in \U(N)$,
+\begin{equation}\label{eq:delta2_exact}
+  \Delta_2(\mU) = \frac{2-\kappa}{4\pi^2 N^3 \sigma_f^4}\left(\Srms(\mU) + \frac{1}{\sigma_f^2}\sum_{k=1}^N \Var(X_k^2)\right),
+\end{equation}
+and consequently
+\begin{equation}\label{eq:delta2_twosided}
+  c_1(2-\kappa)N^{-3}\Srms(\mU) \;\le\; \Delta_2(\mU) \;\le\; c_2(2-\kappa)N^{-3}\Srms(\mU),
+\end{equation}
+with asymptotically sharp universal constants $c_1 := \frac{36}{\pi^2} \approx 3.6476$ and $c_2 := \frac{468}{\pi^2} = 13 c_1 \approx 47.4183$.
+\end{theorem}
+\begin{proof}
+Splitting $\delta_n = D_n + O_n$ ($D_n = \sum_k B_{kn}\xi_k$, $O_n = \sum_{k\ne l} Q_{kn}Q_{ln}^* s_k^* s_l$) gives $\mathbb{E}[\bm{\delta}\bm{\delta}^T] - \mathbb{E}[\bm{\delta}\bm{\delta}^T]|_{\mathrm{OFDM}} = (2-\kappa)(\mI_N - \mB^T\mB)$. Substituting into Lemma~\ref{lem:L1_resolvent} via $\mathbf{p}^T(\mI_N - \mB^T\mB)\mathbf{q} = \sum_k \Cov(p(X_k), q(X_k))$ yields~\eqref{eq:delta2_exact}. Since $\Var(X_k^2) \ge 0$ and $\sigma_f^2 < \frac{1}{12}$, $\frac{1}{4\pi^2\sigma_f^4} > \frac{36}{\pi^2} = c_1$. For the upper bound, $|X_k + X_k'| \le \frac{N-1}{N}$ gives $\Var(X_k^2) \le (\frac{N-1}{N})^2\Var(X_k)$, and for all $N \ge 2$,
+\[
+  13(N-1)^2(N+1)^3 - N^4(13N-11) = 24N^3(N-2) + 22N^2(N-2) + 18N^2 + 13N + 13 > 0,
+\]
+yielding $c_2 = 13 c_1$. Mixing bins $\{1,N\}$ (resp.\ $\{1,2\}$) via a $2\times 2$ rotation attains $c_1$ (resp.\ $c_2$) as $N \to \infty$.
+\end{proof}
+
+\begin{lemma}[Exact Third-Order Moment Tensor and Phase-Invariance]\label{lem:M3}
+Under Assumptions~1--3 alone (without assuming 4-fold symmetry $\mathbb{E}[s^2|s|^2] = 0$), the centered third-order moment tensor $M_{nmp}(\mU) := \mathbb{E}[\delta_n\delta_m\delta_p]$ is strictly phase-invariant (depends on $\mQ$ only through $\mB = |\mQ|^2$ and on $\mathcal{S}$ only through $\kappa, \mu_6$):
+\begin{equation}\label{eq:M3}
+  M_{nmp}(\mU) = 2\delta_{nm}\delta_{np} - 2(2-\kappa) T^{(2)}_{nmp}(\mB) + (\mu_6 - 9\kappa + 12) T^{(3)}_{nmp}(\mB),
+\end{equation}
+where $T^{(2)}_{nmp}(\mB) := \delta_{mp}[\mB^T\mB]_{nm} + \delta_{np}[\mB^T\mB]_{nm} + \delta_{nm}[\mB^T\mB]_{np}$ and $T^{(3)}_{nmp}(\mB) := \sum_{k=1}^N B_{kn}B_{km}B_{kp}$. Under the weaker condition $\mathbb{E}[s \mid |s|^2] = 0$ (allowing $\nu_3 := \mathbb{E}[s^3] \ne 0$, e.g.\ 3-PSK), the sole additional term is $|\nu_3|^2\big(|\sum_{k=1}^N Q_{kn}Q_{km}Q_{kp}|^2 - T^{(3)}_{nmp}(\mB)\big)$.
+\end{lemma}
+\begin{proof}
+Expanding $\mathbb{E}[(D_n+O_n)(D_m+O_m)(D_p+O_p)]$: (i)~$DDD$ gives $(\mu_6-3\kappa+2)T^{(3)}$; (ii)~$DDO$ vanishes by $\mathbb{E}[s \mid |s|^2]=0$; (iii)~in $DOO$, the $(c,d)=(k,l)$ pairing vanishes by $\mathbb{E}[s^2]=0$ (so $\mathbb{E}[s^2|s|^2]$ never appears), while $(c,d)=(l,k)$ gives $2(\kappa-1)(T^{(2)} - 3T^{(3)})$ by unitarity $\sum_l Q_{lm}^*Q_{lp} = \delta_{mp}$; (iv)~in $OOO$, the $(2,2,2)$ directed 3-cycles give $2\delta_{nm}\delta_{np} - 2T^{(2)} + 4T^{(3)}$ by inclusion--exclusion, and the $(3,3)$ pattern vanishes under Assumption~3 (or contributes the $|\nu_3|^2$ term if $\nu_3 \ne 0$). Summing yields~\eqref{eq:M3}.
+\end{proof}
+
+\begin{theorem}[Uniform $O(1/N)$ Third-Order Dominance for $L=1$]\label{thm:F2_delta3}
+Under Assumptions~1--3 with $\kappa < 2$ (and $\frac{\sigma^2}{2|\beta_1|^2} = 1$), for all $N \ge 4$ and all $\mU \in \U(N)$,
+\[
+  |\Delta_3(\mU)| \;\le\; \frac{1}{4\pi^2}\left(2(2-\kappa) + \frac{1}{2}|\mu_6 - 9\kappa + 12|\right)\left(\frac{3}{2\sigma_f^8} + \frac{5}{\sigma_f^6} + \frac{2}{\sigma_f^4}\right) N^{-4}\Srms(\mU),
+\]
+and for all $N \ge 2$ and all $\mU \in \U(N)$ with $\Srms(\mU) > 0$,
+\begin{equation}\label{eq:L1_rel_delta3}
+  \frac{|\Delta_3(\mU)|}{\Delta_2(\mU)} \;\le\; \frac{1}{N}\left(2 + \frac{|\mu_6 - 9\kappa + 12|}{2(2-\kappa)}\right)\left(\frac{5}{\sigma_f^2} + 2\right).
+\end{equation}
+If Assumption~3 is weakened to $\mathbb{E}[s \mid |s|^2] = 0$, the extra $\nu_3$ term satisfies
+\[
+  |\Delta_3^{\nu_3}(\mU)| \;\le\; \frac{|\nu_3|^2}{4\pi^2 N^4 \sigma_f^2}\left(\frac{1}{8\sigma_f^6}\sum_{k=1}^N \Var(X_k^2) + \frac{1}{4\sigma_f^4}\Srms(\mU)\right),
+\]
+preserving $|\Delta_3(\mU)| = O(N^{-4}\Srms(\mU))$.
+\end{theorem}
+\begin{proof}
+Contracting $M_{nmp}(\mU) - M_{nmp}(\F_N^H)$ from Lemma~\ref{lem:M3} with the triples $(x^2,x^2,x^2)$, $(x^2,x,x)$, $(1,x,x)$ of Lemma~\ref{lem:L1_resolvent} expresses $\Delta_3(\mU)$ via
+\begin{align*}
+  A(g_1,g_2,g_3;\mB) &:= \sum_{k=1}^N \sum_{\mathrm{cyc}}\Cov\big(g_1(X_k), g_2(X_k)g_3(X_k)\big), \\
+  B(g_1,g_2,g_3;\mB) &:= \sum_{k=1}^N \Big(\mathbb{E}[g_1 g_2 g_3] - \mathbb{E}[g_1]\mathbb{E}[g_2]\mathbb{E}[g_3]\Big).
+\end{align*}
+Using $1$-Lipschitzness of $x^2$ and $\frac{3}{4}$-Lipschitzness of $x^3$ on $[-\frac{1}{2},\frac{1}{2}]$, $\frac{1}{2}$-Lipschitzness of $z^2$ on $[0,\frac{1}{4}]$, and $\mathbb{E}[Z_k^3] - m_k^3 = \mathbb{E}[(Z_k-m_k)^2(2m_k+Z_k)] \le \frac{3}{4}\Var(Z_k)$ ($Z_k = X_k^2$) bounds $A, B$ in terms of $\Srms(\mU)$ and $\sum_k \Var(X_k^2)$, yielding both inequalities. For $\nu_3 \ne 0$, the contraction equals $|\nu_3|^2\sum_{k\ne l} M_{kl}(\mathbf{a})M_{kl}(\mathbf{b})M_{kl}(\mathbf{c})$ with $\mM(\mathbf{g}) := \mQ\Diag(\mathbf{g})\mQ^H$, bounded via $|M_{kl}(\mathbf{x}^{(2)})| = |M_{kl}(\mathbf{x}^{(2)} - \frac{1}{8}\mathbf{1}_N)| \le \frac{1}{8}$ and $\sum_{k\ne l}|M_{kl}(\mathbf{g})|^2 = \sum_k\Var(g(X_k))$.
+\end{proof}
+
+\subsection{General-\texorpdfstring{$L$}{L} Third-Order Bound, 4th-Order Phase Dependence, and Appendix~D Gap (\texttt{F3})}\label{subsec:F3}
+
+For general $L \ge 1$, set $\mA_n := \bar{\mJ}^{-1}\mC_n$, $\mD_{nm} := \mC_n - \mC_m$, $\mE_{nm} := \mA_n - \mA_m$, $\mT_J := \bar{\mJ}^{-1}\mT$, $\mM_i := \sum_{n=1}^N B_{in}\mA_n$, and $\bm{\delta}_{in} := \mA_n - \mM_i$.
+
+\begin{theorem}[General-$L$ Uniform $O(N^{-4}\Srms(\mU))$ Bound on $\Delta_3(\mU)$]\label{thm:F3_delta3}
+Fix $L \ge 1$, $\bm{\tau} \in \R^L_{\mathrm{dist}}$, $\bm{\beta} \in (\C\setminus\{0\})^L$, $\sigma^2 > 0$, and $\mathcal{S}$ satisfying Assumptions~1--3 with $\kappa < 2$. Then $\Delta_3(\mU) = -2(2-\kappa)\mathcal{I}_1(\mB) + (\mu_6 - 9\kappa + 12)\mathcal{I}_2(\mB)$ identically, where
+\begin{align*}
+  \mathcal{I}_1(\mB) &:= \sum_{1 \le n < m \le N} (\mathbf{b}_n^T\mathbf{b}_m)\Tr\!\Big(\mT_J\big[(\mA_n+\mA_m)\mE_{nm}^2 + \mE_{nm}(\mA_n+\mA_m)\mE_{nm} + \mE_{nm}^2(\mA_n+\mA_m)\big]\Big), \\
+  \mathcal{I}_2(\mB) &:= \sum_{i=1}^N \sum_{n=1}^N B_{in}\Tr\!\Big(\mT_J\big(\mM_i\bm{\delta}_{in}^2 + \bm{\delta}_{in}\mM_i\bm{\delta}_{in} + \bm{\delta}_{in}^2\mM_i + \bm{\delta}_{in}^3\big)\Big).
+\end{align*}
+Moreover, there exists $C_{\mathrm{geom}}(\bm{\tau},\bm{\beta},\sigma^2) < \infty$ (scaling linearly with $\sigma^2$, independent of $N$ and $\mU$) such that for all $N \ge N_1(\bm{\tau},\bm{\beta})$ and all $\mU \in \U(N)$,
+\begin{equation}\label{eq:genL_delta3}
+  |\Delta_3(\mU)| \;\le\; C_{\mathrm{geom}}\big(2(2-\kappa) + |\mu_6 - 9\kappa + 12|\big)\, N^{-4}\,\Srms(\mU).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The non-commutative identities for $\mathcal{I}_1, \mathcal{I}_2$ follow directly from Lemma~\ref{lem:M3} via the free-algebra identity $(X+Y)(X-Y)^2 + (X-Y)(X+Y)(X-Y) + (X-Y)^2(X+Y) = 3X^3 + 3Y^3 - \sum_{\mathrm{cyc}}(X^2Y + Y^2X)$ and $\sum_n B_{in}\bm{\delta}_{in} = \mathbf{0}$. For fixed $(\bm{\tau},\bm{\beta})$ and $N \ge N_1$, $\|\bar{\mJ}^{-1}\|_2 = O(N^{-1})$, $\|\mA_n\|_2, \|\mM_i\|_2, \|\bm{\delta}_{in}\|_2, \|\mT_J\|_2 = O(N^{-1})$, and $\|\mE_{nm}\|_F = O(N^{-1}|f_n - f_m|)$. Applying $|\Tr(\mX\mY)| \le \|\mX\|_F\|\mY\|_F$ bounds each term of $\mathcal{I}_1$ by $O(N^{-4}(f_n-f_m)^2)\mathbf{b}_n^T\mathbf{b}_m$ and $\mathcal{I}_2$ by $O(N^{-2})\sum_{i,n} B_{in}\|\bm{\delta}_{in}\|_F^2 = O(N^{-2})\sum_{n<m}(\mathbf{b}_n^T\mathbf{b}_m)\|\mE_{nm}\|_F^2 = O(N^{-4}\Srms(\mU))$.
+\end{proof}
+
+\begin{remark}[4th-Order Phase Dependence, $N_0$ Blowup, and Appendix~D Gap]\label{rem:F3_audit}
+Three sharp structural findings emerge from adversarial auditing (\texttt{F3}):
+\begin{enumerate}
+\item \emph{Genuine 4th-order phase dependence:} Unlike $M_2, M_3$, the 4th-order tensor $M_4$ depends on the complex phases of $\mQ$ (not merely $\mB = |\mQ|^2$) via $|\mathbb{E}[s^4]|^2$ and $|\mathbb{E}[s^2|s|^2]|^2$. For the 6-point non-4-fold-symmetric constellation $\mathcal{S}_6(0.2)$ satisfying Assumptions~1--3 ($\kappa \approx 1.096$, $\mathbb{E}[s^2|s|^2] \approx 0.315$, $\mathbb{E}[s^4] \approx 0.973$) at $N=4$, real Hadamard $\mQ_{\mathrm{had}}$ and $\mQ_{\mathrm{dft}}$ share identical $\mB = \frac{1}{4}\mathbf{1}\mathbf{1}^T$ and identical $M_2, M_3$, yet $\max|M_4^{\mathrm{had}} - M_4^{\mathrm{dft}}| = 0.135062$ (and even for QPSK, $\mathbb{E}[\Tr(\mT\mZ^4\bar{\mJ}^{-1})]$ differs between $\mQ_{\mathrm{had}}$ and $\mQ_{\mathrm{dft}}$).
+\item \emph{Threshold blowup as $\kappa \to 2^-$:} On any $2\times 2$ Givens rotation, $\mathcal{I}_2(\mB) = \frac{1}{2}\mathcal{I}_1(\mB)$ identically, giving $\Delta_3(\mU) = (\mu_6 - 5\kappa + 4)\mathcal{I}_2(\mB)$. Near the Cauchy--Schwarz boundary $\mu_6 \approx \kappa^2$ as $\kappa \to 2^-$, $\Delta_3/\Delta_2 = -\Theta(\frac{1}{(2-\kappa)N})$, forcing $N_0(\mathcal{S}) = \Omega(\frac{1}{2-\kappa})$.
+\item \emph{Logical gap in Appendix~D (line~1312) of~\cite{liu2026crb}:} The claim that $\|\mD_{nm}\|_F^2 = \Theta(|f_n-f_m|^2)$ implies $\mu_{nm} = \|\mT_\tau\bar{\mJ}^{-1}\mD_{nm}\bar{\mJ}^{-1/2}\|_F^2 = \Theta(N^{-3}|f_n-f_m|^2)$ is unjustified because $\mT_\tau$ is a non-invertible rank-$L$ projection. Indeed, for $L=2$ with a scaling mid-range delay $\tau_1 = 0$, $\tau_2 = N/2 - 1$, $\bm{\beta} = (1,-j)$, at the 1-indexed center pair $(n,m) = (N/2, N/2+1)$ we obtain $\mu_{nm} \sim 36 N^{-7} = o(N^{-5})$ even though $\|\mD_{nm}\|_F^2 = \Theta(1)$ (verified up to $N=256$). Thus a uniform lower bound $\mu_{nm} = \Omega(N^{-3}(f_n-f_m)^2)$ strictly requires $\bm{\tau}$ to remain fixed as $N \to \infty$.
+\end{enumerate}
+\end{remark}
+
+\subsection{Repairing Appendix~D: Fixed Multi-Target \texorpdfstring{$\mu_{nm}$}{mu\_nm} Uniform Lower Bound (\texttt{F5})}\label{subsec:F5}
+
+For fixed $(\bm{\tau},\bm{\beta},\sigma^2)$, define the continuum FIM $\mG_\infty := \int_0^1 \mC(x)\,dx \in \Sym$, the $L\times L$ Hermitian Gram and first-moment matrices
+\[
+  \mQ(\bm{\tau}) := \int_0^1 \mathbf{e}(u)\mathbf{e}(u)^H\,du, \qquad \mQ_1(\bm{\tau}) := \int_0^1 u\,\mathbf{e}(u)\mathbf{e}(u)^H\,du,
+\]
+and the continuum normalized pair-curvature function $g : [0,1]^2 \to [0,\infty)$:
+\[
+  g(x,y) := \Tr\!\big(\mT\mG_\infty^{-1}\mK(x,y)\mG_\infty^{-1}\mK(x,y)\mG_\infty^{-1}\big), \qquad \mK(x,y) := \int_0^1 \mC'(y + s(x-y))\,ds,
+\]
+which equals $\|\mT_\tau\mG_\infty^{-1}(\mC(x)-\mC(y))\mG_\infty^{-1/2}\|_F^2 / (x-y)^2$ for $x \ne y$ and $\|\mT_\tau\mG_\infty^{-1}\mC'(x)\mG_\infty^{-1/2}\|_F^2$ on the diagonal $x=y$.
+
+\begin{lemma}[Continuum Positive Definiteness and Discrete-to-Continuum Bridge]\label{lem:F5_bridge}
+Fix $L \ge 1$, $\bm{\tau} \in \R^L_{\mathrm{dist}}$, $\bm{\beta} \in (\C\setminus\{0\})^L$, and $\sigma^2 > 0$.
+\begin{enumerate}
+\item Both $\mG_\infty \succ \mathbf{0}$ and $\mQ(\bm{\tau}) \succ \mathbf{0}$, with $\lambda_0 := \lambda_{\min}(\mG_\infty) > 0$.
+\item $g \in C^\infty([0,1]^2)$ attains $\gamma(\bm{\tau},\bm{\beta},\sigma^2) := \min_{(x,y)\in[0,1]^2} g(x,y) \ge 0$, and $\mG_N := \frac{1}{N}\bar{\mJ}$ satisfies $\|\mG_N - \mG_\infty\|_2 \le \frac{M_1^{\mathrm{op}}}{2N}$ where $M_1^{\mathrm{op}} := \sup_{x\in[0,1]}\|\mC'(x)\|_2$.
+\item Whenever $\gamma > 0$, setting $M_1 := \sup_{x\in[0,1]}\|\mC'(x)\|_F$ and
+  \[
+    N_{\mathrm{F5}}(\bm{\tau},\bm{\beta}) := \max\!\left(\left\lceil \frac{M_1^{\mathrm{op}}}{\lambda_0} \right\rceil,\; \left\lceil \frac{14 M_1^2 M_1^{\mathrm{op}}}{\lambda_0^4 \gamma} \right\rceil\right)
+  \]
+  (independent of $\sigma^2$), every $N \ge N_{\mathrm{F5}}$ and $1 \le n < m \le N$ satisfy
+  \begin{equation}\label{eq:mu_nm_lb}
+    \mu_{nm} \;\ge\; \frac{\gamma(\bm{\tau},\bm{\beta},\sigma^2)}{2}\,\frac{(f_n - f_m)^2}{N^3}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1)~If $\mathbf{w}^T\mG_\infty\mathbf{w} = 0$, the entire function $\phi(z) = \sum_{k=1}^L (-j2\pi\beta_k w_{\tau,k} z + w_{a,k} + j w_{b,k}) e^{-j2\pi z\tau_k}$ vanishes on $[0,1]$, hence on $\C$; evaluating at $z = jt$ ($t \to +\infty$) and inducting downward on $\tau_L > \dots > \tau_1$ forces $\mathbf{w} = \mathbf{0}$ (and similarly for $\mQ(\bm{\tau})$). (2)~Riemann-sum error on $[f_n, f_n + 1/N]$ gives $\|\mG_N - \mG_\infty\|_2 \le \frac{M_1^{\mathrm{op}}}{2N}$. (3)~For $N \ge \lceil M_1^{\mathrm{op}}/\lambda_0 \rceil$, Weyl's inequality gives $\|\mG_N^{-1}\|_2 \le 2\lambda_0^{-1}$ and $\|\mG_N^{-1} - \mG_\infty^{-1}\|_2 \le \frac{M_1^{\mathrm{op}}}{\lambda_0^2 N}$; a 3-term telescope in $\Tr(\mT\mG_N^{-1}\mK_{nm}\mG_N^{-1}\mK_{nm}\mG_N^{-1}) - g(f_n,f_m)$ yields uniform error $\le \frac{7 M_1^2 M_1^{\mathrm{op}}}{\lambda_0^4 N} \le \frac{\gamma}{2}$.
+\end{proof}
+
+Let $\mM := \mG_\infty^{-1}\mT_\tau^T = [\mM_1; \mM_2; \mM_3] \in \R^{3L \times L}$ (so $\mM_1 = \mT_\tau\mG_\infty^{-1}\mT_\tau^T \succ \mathbf{0}$) and $\bm{\alpha}(x) := \mM^T\mathbf{h}(x)^* \in \C^L$.
+
+\begin{theorem}[Block-Schur Rosetta Stone Identity and Vanishing Criterion]\label{thm:F5_rosetta}
+For every $L \ge 1$, $\bm{\tau} \in \R^L_{\mathrm{dist}}$, $\bm{\beta} \in (\C\setminus\{0\})^L$, and $\sigma^2 > 0$:
+\begin{enumerate}
+\item For all $x \in [0,1]$,
+  \begin{equation}\label{eq:rosetta}
+    \bm{\alpha}(x) = -j2\pi\,\mM_1\mB_\beta\big(x\mI_L - \mQ_1(\bm{\tau})\mQ(\bm{\tau})^{-1}\big)\mathbf{e}(x).
+  \end{equation}
+\item \emph{(Diagonal Non-Degeneracy)} $g(x,x) > 0$ unconditionally for every $x \in [0,1]$.
+\item \emph{(Off-Diagonal Equivalence)} For $x \ne y \in [0,1]$,
+  \[
+    g(x,y) = 0 \iff \mQ_1(\bm{\tau})\mQ(\bm{\tau})^{-1}\mathbf{e}(x) = x\,\mathbf{e}(x) \quad\text{and}\quad \mQ_1(\bm{\tau})\mQ(\bm{\tau})^{-1}\mathbf{e}(y) = y\,\mathbf{e}(y).
+  \]
+  In particular, positivity of $\gamma(\bm{\tau},\bm{\beta},\sigma^2)$ depends \emph{only} on $\bm{\tau}$ (independent of $\bm{\beta}$ and $\sigma^2$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1)~With $\mW := \mQ(\bm{\tau})^*$ and $\mW_1 := \mQ_1(\bm{\tau})^*$, the $(2,3)$-block of $\mG_\infty\mM = [\mI_L; \mathbf{0}; \mathbf{0}]$ under the isomorphism $[\mX;\mY] \mapsto \mX + j\mY$ reads $\mW(\mM_2 + j\mM_3) = j2\pi\mW_1\mB_\beta\mM_1$. Transposing (using $\mM_1^T = \mM_1$, $\mW^T = \mQ$, $\mW_1^T = \mQ_1$) gives $\mM_2^T + j\mM_3^T = j2\pi\mM_1\mB_\beta\mQ_1\mQ^{-1}$, whence~\eqref{eq:rosetta}.
+(2)~If $g(x,x) = 0$, then $\mC'(x)\mM = \mathbf{0}$; differentiating blocks~2--3 of $\mC(x)\mM = \frac{2}{\sigma^2}\RePart(\mathbf{h}(x)\bm{\alpha}(x)^T)$ gives $\bm{\alpha}'(x) + j2\pi\tau_k\bm{\alpha}(x) = \mathbf{0}$ for all $k$. For $L=1$, $e^{j2\pi x\tau_1}\alpha_1(x) = -j2\pi M_1\beta_1(x-\frac{1}{2})$ has nonzero derivative. For $L \ge 2$, distinctness of $\tau_1,\tau_2$ forces $\bm{\alpha}(x) = \bm{\alpha}'(x) = \mathbf{0}$, so $\mathbf{w}(x) := (x\mI_L - \mQ_1\mQ^{-1})\mathbf{e}(x) = \mathbf{0}$ and $\mathbf{w}'(x) = \mathbf{e}(x) + (x\mI_L - \mQ_1\mQ^{-1})\mathbf{e}'(x) = \mathbf{0}$. Left-multiplying by $\mathbf{e}(x)^H\mQ^{-1}$ and using Hermiticity of $x\mQ^{-1} - \mQ^{-1}\mQ_1\mQ^{-1}$ yields $\mathbf{e}(x)^H\mQ^{-1}\mathbf{e}(x) = 0$, contradicting $\mQ^{-1} \succ \mathbf{0}$.
+(3)~For $x \ne y$, $(\mC(x)-\mC(y))\mM = \mathbf{0}$ implies $e^{j2\pi x\tau_k}\bm{\alpha}(x) = e^{j2\pi y\tau_k}\bm{\alpha}(y)$ for all $k$. If $\bm{\alpha}(x) \ne \mathbf{0}$, then $\mathbf{e}(y) = \lambda\mathbf{e}(x)$ and $\bm{\alpha}(y) = \lambda\bm{\alpha}(x)$ with $\lambda = e^{j2\pi(x-y)\tau_1}$, which plugged into~\eqref{eq:rosetta} gives $-j2\pi\lambda(y-x)\mM_1\mB_\beta\mathbf{e}(x) = \mathbf{0}$, impossible. Hence $\bm{\alpha}(x) = \bm{\alpha}(y) = \mathbf{0}$.
+\end{proof}
+
+\begin{theorem}[Multi-Target Curvature Positivity: Unconditional $L \in \{1,2\}$ and Generic/AP $L \ge 3$]\label{thm:F5_main}
+Let $\mathcal{Z}_L := \{\bm{\tau} \in \R^L_{\mathrm{dist}} : \gamma(\bm{\tau},\bm{\beta},\sigma^2) = 0\}$. Then:
+\begin{enumerate}
+\item For $L \in \{1,2\}$, $\mathcal{Z}_L = \emptyset$: $\gamma(\bm{\tau},\bm{\beta},\sigma^2) > 0$ holds \emph{unconditionally} for every $\bm{\tau} \in \R^L_{\mathrm{dist}}$, $\bm{\beta} \in (\C\setminus\{0\})^L$, and $\sigma^2 > 0$.
+\item For every $L \ge 3$, $\gamma(\bm{\tau},\bm{\beta},\sigma^2) > 0$ holds for \emph{every} integer arithmetic progression $\tau_k = \tau_0 + d k$ ($d \in \mathbb{Z}\setminus\{0\}$), and $\mathcal{Z}_L$ is contained in the zero set of a real-analytic function $F : \R^L_{\mathrm{dist}} \to [0,\infty)$ that is not identically zero on any connected component of $\R^L_{\mathrm{dist}}$—hence $\mathcal{Z}_L$ is contained in a closed, nowhere dense set of Lebesgue measure zero.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1)~For $L=1$, $\mQ_1\mQ^{-1} = \frac{1}{2}$ has only one eigenvalue, so two distinct $x \ne y$ cannot exist. For $L=2$, shifting by $\tau_1$ and centering $u = t + \frac{1}{2}$ with $\theta := \pi|\tau_2 - \tau_1| > 0$, $s_0 := \frac{\sin\theta}{\theta}$, and $s_1 := \frac{\sin\theta - \theta\cos\theta}{2\theta^2}$ reduces the eigenproblem to $\mA\tilde{\mathbf{e}}(t) = t\tilde{\mathbf{e}}(t)$ with $\mA = \frac{js_1}{1-s_0^2}\begin{psmallmatrix} -s_0 & 1 \\ -1 & s_0 \end{psmallmatrix}$ and eigenvalues $t_\pm = \pm\frac{s_1}{\sqrt{1-s_0^2}}$. If $s_1 = 0$ (roots of $\tan\theta = \theta$, e.g.\ $\tau_{\mathrm{crit}} \approx 1.430297$), $t_+ = t_- = 0$ cannot yield two distinct points. If $s_1 \ne 0$, either $t_\pm$ forces $\cos\phi(\theta) = \frac{\sin\theta}{\theta}$ where $\phi(\theta) := \frac{\sin\theta - \theta\cos\theta}{\sqrt{\theta^2 - \sin^2\theta}}$. For $\theta \ge \pi$, Cauchy--Schwarz gives $|\phi(\theta)| \le \sqrt{(\pi^2+1)/(\pi^2-1)} < 1.11$, so $\cos\phi(\theta) > \cos(1.11) > 0.44 > \frac{1}{\pi} \ge \frac{\sin\theta}{\theta}$. For $\theta \in (0,\pi)$, using $\cos\phi \ge 1 - \frac{\phi^2}{2}$ it suffices to show $\frac{\sin\theta - \theta\cos\theta}{\theta - \sin\theta} < q(\theta) < \sqrt{2(1+\frac{\sin\theta}{\theta})}$ with $q(\theta) := 2 - \frac{\theta^2}{12}$: the upper bound holds since $2(1+\frac{\sin\theta}{\theta}) - q(\theta)^2 > \frac{29\theta^4}{5040} > 0$, while $h(\theta) := q(\theta)(\theta-\sin\theta) - (\sin\theta - \theta\cos\theta) = \sum_{n=2}^\infty a_n\theta^{2n+1}$ has $a_n = \frac{(-1)^{n+1}(2n-3)(n-4)}{6(2n+1)!}$ ($a_2 = \frac{1}{360}$, $a_3 = -\frac{1}{10080}$, $a_4 = 0$, alternating with decreasing terms for $n \ge 5$), so $h(\theta) > \frac{\theta^5}{10080}(28 - \pi^2) > 0$.
+
+(2)~For $\tau_k = \tau_0 + dk$ ($d \in \mathbb{Z}\setminus\{0\}$), $\mQ = \mI_L$ and $[\mQ_1]_{k\ell} = \frac{-j}{2\pi d(\ell-k)}$ ($k \ne \ell$), $\frac{1}{2}$ ($k=\ell$). Subtracting row~1 from row~2 of $e^{j2\pi x dk}(\mQ_1\mathbf{e}(x))_k = x$ cancels all $m \in \{1,\dots,L-2\}$ and leaves $1 = \frac{1}{L-1}$, impossible for $L \ge 3$. For general $\bm{\tau} \in \R^L_{\mathrm{dist}}$, since $u > 0$ and $1 - u > 0$ on $(0,1)$ and $\mathbf{v}^H\mathbf{e}(u) \not\equiv 0$ for every $\mathbf{v} \in \C^L \setminus \{\mathbf{0}\}$ (by Lemma~\ref{lem:F5_bridge}(1)), both $\mQ_1(\bm{\tau}) \succ \mathbf{0}$ and $\mQ(\bm{\tau}) - \mQ_1(\bm{\tau}) \succ \mathbf{0}$; hence $\mathbf{0} \prec \mQ^{-1/2}\mQ_1\mQ^{-1/2} \prec \mI_L$, and all eigenvalues $\lambda_r(\bm{\tau})$ of $\mA(\bm{\tau}) := \mQ_1(\bm{\tau})\mQ(\bm{\tau})^{-1}$ lie in $(0,1)$. On the open set $\Omega \subset \C^L$ containing $\R^L_{\mathrm{dist}}$ where $\det\mQ(\bm{\tau}) \ne 0$, the function $\Psi(\bm{\tau},z) := \mathbf{e}_{\bm{\tau}}(-z)^T(z\mI_L - \mQ(\bm{\tau})^{-1}\mQ_1(\bm{\tau}))(z\mI_L - \mA(\bm{\tau}))\mathbf{e}_{\bm{\tau}}(z)$ is jointly holomorphic in $(\bm{\tau},z) \in \Omega \times \C$. For any $\bm{\tau}_0 \in \R^L_{\mathrm{dist}}$, fix a simple closed positively oriented contour $\Gamma \subset \C$ enclosing $[0,1]$; by continuity of the spectrum, there is an open neighborhood $\Omega_{\bm{\tau}_0} \subseteq \Omega$ of $\bm{\tau}_0$ on which $\sigma(\mA(\bm{\tau}))$ remains strictly inside $\Gamma$. The holomorphic functional calculus
+\[
+  \Psi(\bm{\tau},\cdot)[\mA(\bm{\tau})] := \frac{1}{2\pi j}\oint_\Gamma \Psi(\bm{\tau}, z)\,(z\mI_L - \mA(\bm{\tau}))^{-1}\,dz
+\]
+is holomorphic on $\Omega_{\bm{\tau}_0}$ (with no Puiseux branching at repeated eigenvalues), and by the spectral mapping theorem (counting algebraic multiplicities),
+\[
+  F(\bm{\tau}) := \det\!\big(\Psi(\bm{\tau},\cdot)[\mA(\bm{\tau})]\big) = \prod_{r=1}^L \Psi(\bm{\tau}, \lambda_r(\bm{\tau}))
+\]
+is holomorphic on $\bigcup_{\bm{\tau}_0 \in \R^L_{\mathrm{dist}}} \Omega_{\bm{\tau}_0}$ and therefore real-analytic and permutation-invariant on $\R^L_{\mathrm{dist}}$. For real $\bm{\tau}$ and real $\lambda$, Hermiticity of $\mQ,\mQ_1$ gives $\mA(\bm{\tau})^H = \mQ(\bm{\tau})^{-1}\mQ_1(\bm{\tau})$ and $\mathbf{e}_{\bm{\tau}}(-\lambda)^T = \mathbf{e}_{\bm{\tau}}(\lambda)^H$, so $\Psi(\bm{\tau},\lambda) = \|(\lambda\mI_L - \mA(\bm{\tau}))\mathbf{e}_{\bm{\tau}}(\lambda)\|_2^2 \ge 0$ and thus $F(\bm{\tau}) \ge 0$. By Theorem~\ref{thm:F5_rosetta}(3), $\mathcal{Z}_L \subseteq \{F = 0\}$. Since $F(1,2,\dots,L) > 0$ by the arithmetic-progression result and $F$ is permutation-invariant, $F$ is not identically zero on any connected Weyl chamber $\{\bm{\tau} \in \R^L : \tau_{\pi(1)} < \dots < \tau_{\pi(L)}\}$ ($\pi \in S_L$). Applying Mityagin's theorem~\cite{mityagin2020} to each connected Weyl chamber shows that $\{F = 0\}$ is closed, nowhere dense, and has Lebesgue measure zero.
+\end{proof}
+
+%=============================================================================
+\section{Main Theorem: Large-\texorpdfstring{$N$}{N} Uniform Global Optimality via \texorpdfstring{$C^2$}{C2} Coupling}\label{sec:main_thm}
+%=============================================================================
+
+We now establish uniform large-$N$ global optimality of CP-OFDM over all of $\U(N)$ for general fixed multi-target geometries $L \ge 1$.
+
+\subsection{Global \texorpdfstring{$C^\infty$}{C-infty} Matrix Regularization and Compact Convex Domain}\label{subsec:reg}
+
+Fix $L \ge 1$, $\bm{\tau} \in \R^L_{\mathrm{dist}}$, $\bm{\beta} \in (\C\setminus\{0\})^L$, $\sigma^2 > 0$, and $\mathcal{S} \subset \C\setminus\{0\}$. Let $M_m := \sup_{x\in[0,1]}\|\mC^{(m)}(x)\|_F$ ($m=0,1,2$) and $N_1(\bm{\tau},\bm{\beta}) := \max(2, \lceil M_1^{\mathrm{op}}/\lambda_0 \rceil)$ (independent of $\sigma^2$). For all $N \ge N_1$, $\|\mG_N^{-1}\|_2 \le 2/\lambda_0$, so the normalized matrix curve $\tilde{\mC}_N(x) := \mG_N^{-1/2}\mC(x)\mG_N^{-1/2}$ satisfies
+\begin{equation}\label{eq:Ctilde_bounds}
+  \big\|\tilde{\mC}_N^{(m)}(x)\big\|_F \le \frac{2 M_m}{\lambda_0} =: \tilde{M}_m(\bm{\tau},\bm{\beta}) \qquad (m = 0, 1, 2),
+\end{equation}
+independent of $N \ge N_1$ and $\sigma^2$. Since $\tilde{\mZ}(\mU) = \frac{1}{N}\sum_{n=1}^N g_n\tilde{\mC}_N(f_n)$ and $\sum_n w_n = \|\mathbf{s}\|_2^2 \le N r_{\max}^2$, we have $\|\tilde{\mZ}(\mU)\|_F \le \tilde{M}_0(r_{\max}^2 + 1) =: R_0(\mathcal{S},\bm{\tau},\bm{\beta})$ deterministically. Hence $\tilde{\mZ}(\mU)$, $\tilde{\mZ}_0 := \tilde{\mZ}(\F_N^H)$, all leave-out sums $\tilde{\mZ}^{(-I)}$, and all coordinate-swapped copies lie in the compact convex Frobenius ball $\mathcal{K}_L(\mathcal{S}) := \{\mX \in \Sym : \|\mX\|_F \le R_0\}$.
+
+Set $\widehat{\mT}_N := \mG_N^{-1/2}\mT\mG_N^{-1/2} \in \Sym_+$ and $\tilde{\mT}_N := \bar{\mJ}^{-1/2}\mT\bar{\mJ}^{-1/2} = \frac{1}{N}\widehat{\mT}_N$, so $\|\widehat{\mT}_N\|_F \le \frac{2\sqrt{L}}{\lambda_0}$ and $f(\mU,\mathbf{s}) = \Tr(\tilde{\mT}_N(\mI_{3L} + \tilde{\mZ}(\mU))^{-1})$. Fix a $C^\infty$ scalar cutoff $\chi : [0,\infty) \to [0,1]$ with $\chi \equiv 1$ on $[0, \frac{1}{4}]$ and $\chi \equiv 0$ on $[\frac{1}{2},\infty)$ (e.g.\ $\chi(r) = 1 - s_0(4(r-\frac{1}{4}))$ using the standard smooth step $s_0$), and define $\Phi : \Sym \to \Sym$ by
+\begin{equation}\label{eq:Phi_def}
+  \Phi(\mX) := \begin{cases} \chi(\|\mX\|_F^2)(\mI_{3L} + \mX)^{-1}, & \|\mX\|_F < 1, \\ \mathbf{0}, & \|\mX\|_F \ge \frac{1}{\sqrt{2}}, \end{cases}
+  \qquad f_\Phi(\mU,\mathbf{s}) := \Tr\!\big(\tilde{\mT}_N \Phi(\tilde{\mZ}(\mU))\big).
+\end{equation}
+Since the two branches agree identically on $\frac{1}{\sqrt{2}} < \|\mX\|_F < 1$, $\Phi \in C^\infty(\Sym,\Sym)$ globally without spectral divided differences, $f_\Phi(\mU,\mathbf{s}) = f(\mU,\mathbf{s})$ whenever $\|\tilde{\mZ}(\mU)\|_F \le \frac{1}{2}$, and the order-$\ge 4$ matrix remainder $\mPsi_4(\mX) := \Phi(\mX) - (\mI_{3L} - \mX + \mX^2 - \mX^3) \in C^\infty(\Sym,\Sym)$ is independent of $N$ and vanishes to order $4$ at $\mathbf{0}$.
+
+\subsection{Generalized \texorpdfstring{$C^2$}{C2} Birkhoff--Rearrangement Coupling Lemmas (\texttt{F4}, \texttt{F6})}\label{subsec:lemmas}
+
+Permuting the rows of $\mQ$ preserves the law of $\mathbf{w}(\mU)$ (as $s_1,\dots,s_N$ are i.i.d.) and $\Srms(\mU)$. We may therefore sort the rows of $\mQ$ so that the mean frequencies $\mu_k := \mathbb{E}[F_k] = (\mB\mathbf{f})_k$ satisfy
+\begin{equation}\label{eq:sorting}
+  \mu_1 \le \mu_2 \le \dots \le \mu_N.
+\end{equation}
+
+\begin{lemma}[$C^2$ Birkhoff--Rearrangement $L^2$ Coupling]\label{lem:F6_L1}
+Let $\mQ \in \U(N)$ satisfy~\eqref{eq:sorting} with $\mB = |\mQ|^2$. For any $c \in C^2([0,1])$ with $\|c'\|_\infty \le L_1$ and $\|c''\|_\infty \le L_2$, let $\mathbf{c} := (c(f_1),\dots,c(f_N))^T$ and $\mM(\mathbf{c}) := \mQ\Diag(\mathbf{c})\mQ^H$. Then:
+\begin{enumerate}
+\item $\|\bm{\mu} - \mathbf{f}\|_2^2 \le \Srms(\mU)$ and $\|\operatorname{offdiag}(\mM(\mathbf{c}))\|_F^2 = \sum_{k=1}^N \Var(c(F_k)) \le L_1^2\,\Srms(\mU)$.
+\item $\|\mB\mathbf{c} - \mathbf{c}\|_2^2 \le \big(2 L_1^2 + \frac{1}{8} L_2^2\big)\Srms(\mU)$ and $\|\mM(\mathbf{c}) - \Diag(\mathbf{c})\|_F^2 \le \big(3 L_1^2 + \frac{1}{8} L_2^2\big)\Srms(\mU)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By Birkhoff's theorem, $\mB = \sum_\pi \lambda_\pi \mP_\pi$ is a convex combination of permutations. Because both $\bm{\mu}$ and $\mathbf{f}$ are nondecreasing, the rearrangement inequality gives $\|\bm{\mu}\|_2^2 = \bm{\mu}^T\mB\mathbf{f} \le \bm{\mu}^T\mathbf{f}$, whence $\|\bm{\mu} - \mathbf{f}\|_2^2 \le \|\mathbf{f}\|_2^2 - \|\bm{\mu}\|_2^2 = \sum_k \Var(F_k) = \Srms(\mU)$. Unitarity gives $\|\operatorname{offdiag}(\mM(\mathbf{c}))\|_F^2 = \sum_k\Var(c(F_k)) \le L_1^2\Srms(\mU)$. For~(2), Taylor's theorem around $\mu_k$ yields $|\mathbb{E}[c(F_k)] - c(\mu_k)| \le \frac{L_2}{2}\Var(F_k)$, while $|c(\mu_k) - c(f_k)| \le L_1|\mu_k - f_k|$; applying $(a+b)^2 \le 2a^2 + 2b^2$, Popoviciu's bound $\Var(F_k) \le \frac{1}{4}$ on $[0,1]$, and $\|\bm{\mu}-\mathbf{f}\|_2^2 \le \Srms(\mU)$ gives~(2). (For $L=1$, $c(x) = x^2$ on $[-\frac{1}{2},\frac{1}{2}]$ has $L_1=1, L_2=2$, recovering the sharp $L=1$ constant $2 + \frac{4}{8} = \frac{5}{2}$ of \texttt{F4}.)
+\end{proof}
+
+\begin{lemma}[$C^2$ Doubly Stochastic Lipschitz Pairing]\label{lem:F6_L2}
+Under Lemma~\ref{lem:F6_L1}, let $h : \{f_1,\dots,f_N\} \to \R$ satisfy $|h(f_k)| \le M$ and $|h(f_k) - h(f_j)| \le L|f_k - f_j|$ for all $k,j$. Then
+\begin{equation}\label{eq:pairing}
+  \left|\sum_{k=1}^N \big((\mB\mathbf{c})_k - c(f_k)\big)\, h(f_k)\right| \;\le\; \big(3 L_2 M + 2 L_1 L\big)\,\Srms(\mU).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Extend $h$ piecewise-linearly to $\tilde{h}$ on $[0,1]$ (preserving $M, L$). For any $L'$-Lipschitz $g$ on $[0,1]$, setting $\Psi(y) := \int_0^y g(s)\,ds$ gives $|\Psi(b) - \Psi(a) - g(a)(b-a)| \le \frac{L'}{2}(b-a)^2$; combining $(\mu_k - f_k)g(f_k) = (\mu_k - f_k)(g(f_k)-g(\mu_k)) + (\mu_k - f_k)g(\mu_k)$ with doubly stochasticity $\sum_k \Psi(f_k) = \sum_k \mathbb{E}[\Psi(F_k)]$ yields $|\sum_k (\mu_k - f_k)g(f_k)| \le \frac{3L'}{2}\|\bm{\mu}-\mathbf{f}\|_2^2 + \frac{L'}{2}\Srms(\mU) \le 2L'\Srms(\mU)$. Decomposing $(\mB\mathbf{c})_k - c(f_k) = (\mathbb{E}[c(F_k)] - c(\mu_k)) + (c(\mu_k) - c(f_k) - c'(f_k)(\mu_k-f_k)) + c'(f_k)(\mu_k-f_k)$, the first two sums are each bounded by $\frac{1}{2}L_2 M\Srms(\mU)$, and the third uses the $(L_1 L + L_2 M)$-Lipschitz function $g(x) = c'(x)\tilde{h}(x)$, contributing $2(L_1 L + L_2 M)\Srms(\mU)$. Summing gives~\eqref{eq:pairing}. (For $c(x)=x^2$, this recovers $6M + 2L$ of \texttt{F4}.)
+\end{proof}
+
+\begin{lemma}[Matrix 4th-Moment Bounds for $\tilde{\mZ}$ and $\delta\tilde{\mZ}$]\label{lem:F6_L3}
+Assume $\mathbb{E}[s] = 0$, $\mathbb{E}[|s|^2] = 1$, $|s| \le r_{\max}$. For any Hermitian $\mA \in \C^{N\times N}$, $Z(\mA) := \mathbf{s}^H\mA\mathbf{s} - \mathbb{E}[\mathbf{s}^H\mA\mathbf{s}]$ satisfies
+\begin{equation}\label{eq:qf4}
+  \mathbb{E}\big[Z(\mA)^4\big] \;\le\; C_{\mathrm{qf}}(\mathcal{S})\,\|\mA\|_F^4, \qquad C_{\mathrm{qf}}(\mathcal{S}) := 8\max\!\big(\mathbb{E}[\xi^4],\; 3(\kappa-1)^2,\; 212\, r_{\max}^8\big).
+\end{equation}
+Under sorting~\eqref{eq:sorting}, coupling $\tilde{\mZ} = \tilde{\mZ}(\mU)$ and $\tilde{\mZ}_0 = \tilde{\mZ}(\F_N^H)$ on the same i.i.d.\ $\mathbf{s} \in \mathcal{S}^N$ and setting $\delta\tilde{\mZ} := \tilde{\mZ} - \tilde{\mZ}_0$, every $N \ge N_1(\bm{\tau},\bm{\beta})$ and $\mU \in \U(N)$ satisfy
+\[
+  \mathbb{E}\big[\|\tilde{\mZ}\|_F^4 + \|\tilde{\mZ}_0\|_F^4\big] \le C_{\mathrm{base}}\, N^{-2}, \qquad \mathbb{E}\big[\|\delta\tilde{\mZ}\|_F^4\big] \le C_{\mathrm{diff}}\, N^{-4}\,\Srms(\mU)^2,
+\]
+with $C_{\mathrm{base}} := 2(3L)^2 C_{\mathrm{qf}}(\mathcal{S})\tilde{M}_0^4$ and $C_{\mathrm{diff}} := (3L)^4 C_{\mathrm{qf}}(\mathcal{S})(3\tilde{M}_1^2 + \frac{1}{8}\tilde{M}_2^2)^2$.
+\end{lemma}
+\begin{proof}
+Splitting $Z(\mA) = Z_{\mathrm{diag}} + Z_{\mathrm{off}}$, $\mathbb{E}[Z_{\mathrm{diag}}^4] \le \max(\mathbb{E}[\xi^4], 3(\kappa-1)^2)\|\mA_{\mathrm{diag}}\|_F^4$. In $\mathbb{E}[Z_{\mathrm{off}}^4]$, $\mathbb{E}[s_k]=0$ restricts nonzero terms to the five isomorphism classes of loopless 4-edge multigraphs with minimum degree $\ge 2$, having ordered-tuple multiplicities $8 + 48 + 96 + 12 + 48 = 212$ (each graph sum $\le \|\mA_{\mathrm{off}}\|_F^4$), proving~\eqref{eq:qf4}. Applying~\eqref{eq:qf4} entrywise to $[\tilde{\mZ}]_{ab} = Z(\frac{1}{N}\mM(\mathbf{c}_{ab}))$ and $[\delta\tilde{\mZ}]_{ab} = Z(\frac{1}{N}(\mM(\mathbf{c}_{ab}) - \Diag(\mathbf{c}_{ab})))$ together with $\|\mX\|_F^4 \le (3L)^2\sum_{a,b} X_{ab}^4$, \eqref{eq:Ctilde_bounds}, and Lemma~\ref{lem:F6_L1}(2) yields both bounds.
+\end{proof}
+
+\begin{lemma}[Matrix Exchangeability Swap-Lipschitz Bound]\label{lem:F6_L4}
+Let $F \in C^3(\mathcal{K}_L(\mathcal{S}), \R)$ vanish to order $3$ at $\mathbf{0}$, with $K_F := \frac{1}{2}\sup_{\mY \in \mathcal{K}_L(\mathcal{S})}\|D^3 F(\mY)\|_{\mathrm{op}} < \infty$. Then $h(f_k) := \mathbb{E}[F(\tilde{\mZ}_0)\,\xi_k]$ satisfies, for all $N \ge N_1(\bm{\tau},\bm{\beta})$ and all $k,j \in \{1,\dots,N\}$,
+\[
+  |h(f_k)| \le C_M N^{-2}, \qquad |h(f_k) - h(f_j)| \le C_L N^{-2}|f_k - f_j|,
+\]
+where $C_M := 2 K_F \tilde{M}_0^3((\kappa-1)^2 + \mathbb{E}[\xi^4])$ and $C_L := 3 K_F \tilde{M}_1\tilde{M}_0^2((\kappa-1)\mathbb{E}[|\xi_1-\xi_2||\xi_1|] + \mathbb{E}[(\xi_1^2+\xi_2^2)|\xi_1-\xi_2||\xi_1|])$.
+\end{lemma}
+\begin{proof}
+Taylor's theorem on $\mathcal{K}_L(\mathcal{S})$ gives $\|\nabla F(\mX)\|_F \le K_F\|\mX\|_F^2$. Leave-one-out centering $\tilde{\mZ}_0 = \tilde{\mZ}^{(-k)} + \frac{\xi_k}{N}\tilde{\mC}_N(f_k)$ (using $\mathbb{E}[F(\tilde{\mZ}^{(-k)})\xi_k] = 0$ and $\mathbb{E}[\|\tilde{\mZ}^{(-I)}\|_F^2] \le (\kappa-1)\tilde{M}_0^2/N$) gives $|h(f_k)| \le C_M N^{-2}$. For $k \ne j$, swapping $\xi_k \leftrightarrow \xi_j$ preserves the i.i.d.\ law and yields $h(f_k) - h(f_j) = \mathbb{E}[(F(\tilde{\mZ}_0) - F(\tilde{\mZ}_0^{(k\leftrightarrow j)}))\xi_k]$ with $\|\tilde{\mZ}_0 - \tilde{\mZ}_0^{(k\leftrightarrow j)}\|_F \le \frac{|\xi_k-\xi_j|}{N}\tilde{M}_1|f_k-f_j|$; the Fundamental Theorem of Calculus on $\mathcal{K}_L(\mathcal{S})$ gives $|h(f_k)-h(f_j)| \le C_L N^{-2}|f_k-f_j|$.
+\end{proof}
+
+\subsection{Uniform Remainder Control and General-\texorpdfstring{$L$}{L} Global Optimality Theorem}\label{subsec:main_thm}
+
+\begin{theorem}[Uniform $O(N^{-4}\Srms(\mU))$ Bound for Order-$\ge 4$ Matrix Functionals]\label{thm:F6_rem}
+Fix $L \ge 1$, $\bm{\tau} \in \R^L_{\mathrm{dist}}$, $\bm{\beta} \in (\C\setminus\{0\})^L$, $\sigma^2 > 0$, and finite $\mathcal{S} \subset \C\setminus\{0\}$ satisfying Assumptions~1--2 and $\mathbb{E}[s \mid |s|^2] = 0$. For any $\mPsi \in C^4(\mathcal{K}_L(\mathcal{S}), \Sym)$ vanishing to order $4$ at $\mathbf{0}$, there exists $C_{\mPsi}(\mathcal{S},\bm{\tau},\bm{\beta},\sigma^2) < \infty$ (scaling linearly with $\sigma^2$, independent of $N$ and $\mU$) such that for all $N \ge N_1(\bm{\tau},\bm{\beta})$ and all $\mU \in \U(N)$,
+\begin{equation}\label{eq:rem4}
+  \left|\mathbb{E}\!\left[\Tr\!\big(\tilde{\mT}_N \mPsi(\tilde{\mZ}(\mU))\big)\right] - \mathbb{E}\!\left[\Tr\!\big(\tilde{\mT}_N \mPsi(\tilde{\mZ}(\F_N^H))\big)\right]\right| \;\le\; C_{\mPsi}\, N^{-4}\,\Srms(\mU).
+\end{equation}
+In particular, taking $\mPsi(\mX) = \mX^4$ yields $|\Delta_4(\mU)| \le C_{\mX^4} N^{-4}\Srms(\mU)$ uniformly over $\U(N)$, absorbing all complex-phase-dependent 4th-order terms.
+\end{theorem}
+\begin{proof}
+Set $H_N(\mX) := \Tr(\widehat{\mT}_N \mPsi(\mX))$, so $\Tr(\tilde{\mT}_N\mPsi(\mX)) = \frac{1}{N}H_N(\mX)$ and $\|D^4 H_N(\mY)\|_{\mathrm{op}} \le M_{4,\mPsi} := \frac{2\sqrt{L}}{\lambda_0}\sup_{\mathcal{K}_L(\mathcal{S})}\|D^4\mPsi\|_{\mathrm{op}}$ uniformly in $N \ge N_1$. Sort $\mQ$ by~\eqref{eq:sorting}, couple $\tilde{\mZ}$ with $\tilde{\mZ}_0$ on the same $\mathbf{s}$, and expand on convex $\mathcal{K}_L(\mathcal{S})$:
+\[
+  H_N(\tilde{\mZ}) - H_N(\tilde{\mZ}_0) = \underbrace{\langle \nabla H_N(\tilde{\mZ}_0),\, \delta\tilde{\mZ}\rangle_F}_{T_{\mathrm{lin}}} + \underbrace{\int_0^1 (1-\theta)\, D^2 H_N(\tilde{\mZ}_0 + \theta\delta\tilde{\mZ})[\delta\tilde{\mZ}, \delta\tilde{\mZ}]\,d\theta}_{T_{\mathrm{quad}}}.
+\]
+\begin{enumerate}
+\item \emph{Linear term:} Since $\tilde{\mZ}_0$ is measurable with respect to $\mathcal{F}_{|\mathbf{s}|} := \sigma(|s_1|,\dots,|s_N|)$ and $\mathbb{E}[s_k^* s_l \mid \mathcal{F}_{|\mathbf{s}|}] = \mathbb{E}[s_k^* \mid |s_k|^2]\mathbb{E}[s_l \mid |s_l|^2] = 0$ for $k \ne l$, the off-diagonal part of $\delta\tilde{\mZ}$ vanishes identically in $\mathbb{E}[T_{\mathrm{lin}}]$. Thus $\mathbb{E}[T_{\mathrm{lin}}] = \sum_{a,b=1}^{3L} \frac{1}{N}\sum_{k=1}^N ((\mB\mathbf{c}_{ab})_k - c_{ab}^{(N)}(f_k))\, h_{ab}(f_k)$ with $h_{ab}(f_k) := \mathbb{E}[[\nabla H_N(\tilde{\mZ}_0)]_{ab}\xi_k]$. Each $F_{ab}(\mX) = [\nabla H_N(\mX)]_{ab}$ vanishes to order $3$ at $\mathbf{0}$ with $\|D^3 F_{ab}\|_{\mathrm{op}} \le M_{4,\mPsi}$, so Lemmas~\ref{lem:F6_L4} and~\ref{lem:F6_L2} give $|\mathbb{E}[T_{\mathrm{lin}}]| \le C_{\mathrm{lin}} N^{-3}\Srms(\mU)$.
+\item \emph{Quadratic term:} Since $\|D^2 H_N(\mW)\|_{\mathrm{op}} \le \frac{1}{2}M_{4,\mPsi}\|\mW\|_F^2$ and $\|\tilde{\mZ}_0 + \theta\delta\tilde{\mZ}\|_F^2 \le \|\tilde{\mZ}\|_F^2 + \|\tilde{\mZ}_0\|_F^2$, Cauchy--Schwarz and Lemma~\ref{lem:F6_L3} yield
+  \[
+    |\mathbb{E}[T_{\mathrm{quad}}]| \le \frac{M_{4,\mPsi}}{4}\big(2\mathbb{E}[\|\tilde{\mZ}\|_F^4 + \|\tilde{\mZ}_0\|_F^4]\big)^{1/2}\big(\mathbb{E}[\|\delta\tilde{\mZ}\|_F^4]\big)^{1/2} \le \frac{M_{4,\mPsi}}{4}\sqrt{2 C_{\mathrm{base}} C_{\mathrm{diff}}}\, N^{-3}\Srms(\mU).
+  \]
+\end{enumerate}
+Multiplying by $\frac{1}{N}$ from $\tilde{\mT}_N = \frac{1}{N}\widehat{\mT}_N$ establishes~\eqref{eq:rem4}.
+\end{proof}
+
+\begin{theorem}[Main Theorem: General-$L$ Large-$N$ Uniform Global Optimality of CP-OFDM]\label{thm:main}
+Fix $L \ge 1$, $\bm{\tau} \in \R^L_{\mathrm{dist}}$, $\bm{\beta} \in (\C\setminus\{0\})^L$, $\sigma^2 > 0$, a finite constellation $\mathcal{S} \subset \C\setminus\{0\}$ satisfying Assumptions~1--3 with $\kappa < 2$, and the smooth matrix regularization $\Phi$ of~\eqref{eq:Phi_def}. Assume $\gamma := \gamma(\bm{\tau},\bm{\beta},\sigma^2) > 0$ (which holds unconditionally for all fixed $L \in \{1,2\}$, all integer arithmetic progressions for $L \ge 3$, and Lebesgue-almost every $\bm{\tau} \in \R^L_{\mathrm{dist}}$ for $L \ge 3$, by Theorem~\ref{thm:F5_main}). Then:
+\begin{enumerate}
+\item \emph{(Uniform Global Optimality)} There exists an explicit $N_0(\mathcal{S},\bm{\tau},\bm{\beta},\Phi) < \infty$ (independent of $\mU$ and $\sigma^2$) such that for \emph{all} $N \ge N_0$ and \emph{all} $\mU \in \U(N)$,
+  \begin{equation}\label{eq:main_opt}
+    \mathbb{E}\!\left[f_\Phi(\mU,\mathbf{s})\right] \;\ge\; \mathbb{E}\!\left[f_\Phi(\F_N^H,\mathbf{s})\right] + \frac{\gamma}{4}(2-\kappa)\, N^{-3}\,\Srms(\mU) \;\ge\; \mathbb{E}\!\left[f_\Phi(\F_N^H,\mathbf{s})\right],
+  \end{equation}
+  with equality \emph{if and only if} $\mU \in \Uofdm$.
+\item \emph{(Uniform Exponential Match)} There exist constants $C, c > 0$ depending only on $(L,\mathcal{S},\bm{\tau},\bm{\beta})$ (independent of $N$, $\mU$, and $\sigma^2$) such that for all $N \ge N_1(\bm{\tau},\bm{\beta})$ and all $\mU \in \U(N)$,
+  \[
+    \Pr\!\big(f_\Phi(\mU,\mathbf{s}) \ne f(\mU,\mathbf{s})\big) \;\le\; \Pr\!\big(\|\tilde{\mZ}(\mU)\|_F > \tfrac{1}{2}\big) \;\le\; C e^{-c N}
+  \]
+  (and elementarily $\le 16(3L)^2 C_{\mathrm{qf}}(\mathcal{S})\tilde{M}_0^4 N^{-2}$ by Markov's inequality on Lemma~\ref{lem:F6_L3}).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since $\Tr(\tilde{\mT}_N\tilde{\mZ}^k) = \Tr(\mT\mZ^k\bar{\mJ}^{-1})$ and $\mathbb{E}[\tilde{\mZ}] = \mathbf{0}$, expanding $\Phi(\mX) = \mI_{3L} - \mX + \mX^2 - \mX^3 + \mPsi_4(\mX)$ gives $\mathbb{E}[f_\Phi(\mU) - f_\Phi(\F_N^H)] = \Delta_2(\mU) + \Delta_3(\mU) + \Delta_{\ge 4}(\mU)$. By Theorem~\ref{thm:F3_delta3} and Theorem~\ref{thm:F6_rem} (with $\mPsi = \mPsi_4$), $|\Delta_3(\mU) + \Delta_{\ge 4}(\mU)| \le C_{\mathrm{rem}} N^{-4}\Srms(\mU)$ for all $N \ge N_1$ and $\mU \in \U(N)$. For $N \ge N_{\mathrm{F5}}$, Lemma~\ref{lem:F5_bridge}(3) gives $\Delta_2(\mU) \ge \frac{\gamma}{2}(2-\kappa)N^{-3}\Srms(\mU)$. Setting $N_0 := \max(N_{\mathrm{F5}}, \lceil \frac{4 C_{\mathrm{rem}}}{\gamma(2-\kappa)} \rceil)$ (independent of $\sigma^2$ since $\gamma, C_{\mathrm{rem}} \propto \sigma^2$) yields~\eqref{eq:main_opt}. Equality holds iff $\Srms(\mU) = 0 \iff \mB$ is a permutation matrix $\iff \mU = \F_N^H\mD\mP \in \Uofdm$; conversely, for $\mU = \F_N^H\mD\mP$, $w_n = |(\mD\mP\mathbf{s})_n|^2 = |s_{\pi(n)}|^2$ cancels the diagonal phases $\mD$ identically (even for non-circular $\mathcal{S}$), so $\tilde{\mZ}(\mU) \stackrel{d}{=} \tilde{\mZ}(\F_N^H)$. Part~(2) is a special case of Lemma~\ref{lem:F7_tail} below.
+\end{proof}
+
+\begin{remark}[Sharpened $L=1$ Specialization (\texttt{F4})]\label{rem:F4_L1}
+For $L=1$, scalar regularization $f_\phi(\mU,\mathbf{s}) := f(\bar{\mJ})\phi(u - \frac{v^2}{1+t})$ (with $\phi \in C^4(\R)$ matching $(1+y)^{-1}$ on $y \ge -\frac{1}{2}$, where $(u,v,t)$ lies in a fixed compact box $\mathcal{K}(\mathcal{S})$ and $G(u,v,t)$ agrees with $[\mI_2+\mM_Z]^{-1}_{1,1}$ on the 3D open neighborhood $(-\frac{1}{4},\frac{1}{4})^2 \times (-\frac{1}{2},\frac{1}{2})$) sharpens the margin in~\eqref{eq:main_opt} to $\frac{c_1}{2}(2-\kappa)N^{-3}\Srms(\mU)$ ($c_1 = \frac{36}{\pi^2}\frac{\sigma^2}{2|\beta_1|^2}$) and remains valid even under the weaker condition $\mathbb{E}[s \mid |s|^2] = 0$ (allowing $\nu_3 \ne 0$, via Theorem~\ref{thm:F2_delta3}).
+\end{remark}
+
+%=============================================================================
+\section{Exponential Bridge to the Original Conditional Objective}\label{sec:bridge}
+%=============================================================================
+
+To bridge Theorem~\ref{thm:main} directly back to the exact conditional objective $\mathbb{E}[f(\mU,\mathbf{s}) \mid \Omega_N(\mU)]$ of~\cite{liu2026crb} for any fixed $\rho \in (0,1)$, set $\Lambda_0 := \|\mG_\infty\|_2$ and note that for $N \ge N_1$, Weyl's inequality ($\lambda_{\min}(\mG_N) \ge \lambda_0/2$ and $\lambda_{\max}(\mG_N) \le \Lambda_0 + \lambda_0/2 \le \frac{3}{2}\Lambda_0$) bounds the condition number of $\bar{\mJ} = N\mG_N$ uniformly by $\kappa(\bar{\mJ}) \le 3\Lambda_0/\lambda_0 =: \kappa_0(\bm{\tau},\bm{\beta})$ (independent of $N, \mU, \sigma^2$).
+
+\begin{lemma}[Uniform General-Radius Exponential Tail Bound]\label{lem:F7_tail}
+Assume $\mathbb{E}[s] = 0$, $\mathbb{E}[|s|^2] = 1$, $|s| \le r_{\max}$, and set $d_L := \frac{3L(3L+1)}{2}$. There exists a universal decoupling constant $C_{\mathrm{dec}} \ge 1$ such that for all $N \ge N_1(\bm{\tau},\bm{\beta})$, all $\mU \in \U(N)$, and all $\delta > 0$,
+\begin{equation}\label{eq:tail_general}
+  \Pr\!\big(\|\tilde{\mZ}(\mU,\mathbf{s})\|_F \ge \delta\big) \;\le\; C_{\mathrm{tail}}\, e^{-c_{\mathrm{tail}}\delta^2 N},
+\end{equation}
+where $C_{\mathrm{tail}} := 2 d_L(1 + C_{\mathrm{dec}})$ and $c_{\mathrm{tail}} := (288 C_{\mathrm{dec}}^2 L^2 \tilde{M}_0^2 r_{\max}^4)^{-1} > 0$ are independent of $N, \mU, \delta, \sigma^2$ (explicit up to the universal decoupling constant $C_{\mathrm{dec}}$). Consequently, for any fixed $\rho \in (0,1)$, setting $\delta_\rho := \min(\frac{1}{2}, \frac{\rho}{\sqrt{\kappa_0}})$, $c_1 := c_{\mathrm{tail}}\delta_\rho^2 > 0$ (explicit up to $C_{\mathrm{dec}}$), and $E_N(\mU) := \{\|\tilde{\mZ}(\mU,\mathbf{s})\|_F \le \frac{1}{2}\} \cap \Omega_N(\mU)$, we have
+\begin{equation}\label{eq:tail_EN}
+  \Pr\!\big(\Omega_N(\mU)^c\big) \;\le\; \Pr\!\big(E_N(\mU)^c\big) \;\le\; C_{\mathrm{tail}}\, e^{-c_1 N} \qquad \forall N \ge N_1,\;\forall \mU \in \U(N).
+\end{equation}
+\end{lemma}
+\begin{proof}
+A union bound over the $d_L$ upper-triangular entries of $\tilde{\mZ} \in \Sym$ reduces $\{\|\tilde{\mZ}\|_F > u\}$ to $\{|[\tilde{\mZ}]_{ab}| > \frac{u}{3L}\}$, where $[\tilde{\mZ}]_{ab} = \sum_k A_{kk}\xi_k + \sum_{k\ne l} A_{kl} s_k^* s_l$ with Hermitian $\mA = \frac{1}{N}\mM(\mathbf{c}_{ab})$ satisfying $\|\mA\|_2 \le \frac{\tilde{M}_0}{N}$ uniformly in $\mU$. Hoeffding's inequality bounds the diagonal sum by $2\exp(-\frac{u^2 N}{18 L^2 \tilde{M}_0^2 r_{\max}^4})$. For the off-diagonal sum, Hermiticity of $\mA$ implies $\sum_{k\ne l} A_{kl} s_k^* s_l \in \R$ and hence $\sum_{k\ne l} A_{kl} s_k^* s_l = \sum_{k\ne l} h_{kl}(s_k, s_l)$ with symmetric kernel $h_{kl}(x,y) := \RePart(A_{kl} x^* y)$; de la Pe\~na--Montgomery-Smith decoupling~\cite{delapena1995} introduces an independent copy $\tilde{\mathbf{s}}$ and bounds $\Pr(|\sum_{k\ne l} A_{kl} s_k^* s_l| > \frac{u}{6L}) \le C_{\mathrm{dec}}\Pr(|\sum_k \RePart(s_k^*(\mA_{\mathrm{off}}\tilde{\mathbf{s}})_k)| > \frac{u}{6L C_{\mathrm{dec}}})$. Conditioned on $\tilde{\mathbf{s}}$, the summands are independent, mean-zero (requiring only $\mathbb{E}[s_k]=0$, not independence of $\RePart s_k, \ImPart s_k$), and bounded by $B_k = r_{\max}|(\mA_{\mathrm{off}}\tilde{\mathbf{s}})_k|$ with $\sum_k (2B_k)^2 \le \frac{16\tilde{M}_0^2 r_{\max}^4}{N}$ deterministically; conditional Hoeffding gives $2 C_{\mathrm{dec}} e^{-c_{\mathrm{tail}} u^2 N}$. Letting $u \uparrow \delta$ yields~\eqref{eq:tail_general}. Finally, $\mZ = \bar{\mJ}^{-1/2}\tilde{\mZ}\bar{\mJ}^{1/2}$ implies $\|\mZ\|_2 \le \sqrt{\kappa_0}\|\tilde{\mZ}\|_F$, so $E_N(\mU)^c \subset \{\|\tilde{\mZ}\|_F \ge \delta_\rho\}$, proving~\eqref{eq:tail_EN}.
+\end{proof}
+
+\begin{theorem}[{Uniform Exponential Equivalence of $\mathbb{E}[f \mid \Omega_N(\mU)]$ and $\mathbb{E}[f_\Phi]$}]\label{thm:R7}
+Under the hypotheses of Lemma~\ref{lem:F7_tail} and any fixed $\rho \in (0,1)$, define $N_2(\mathcal{S},\bm{\tau},\bm{\beta},\rho) := \max\big(N_1,\, \lceil \frac{\ln(2 C_{\mathrm{tail}})}{c_1} \rceil\big)$ (explicit up to the universal decoupling constant $C_{\mathrm{dec}}$), $B_f := \frac{2L}{\lambda_0(1-\rho)}$, $B_\Phi := \frac{2(2+\sqrt{2})L}{\lambda_0}$, $B := \max(B_f, B_\Phi)$, and $C_1 := (B_f + B)C_{\mathrm{tail}}$. Then for \emph{all} $N \ge N_2$ and \emph{all} $\mU \in \U(N)$, $\Pr(\Omega_N(\mU)) \ge \frac{1}{2}$, $\mJ(\mU,\mathbf{s}) \succ \mathbf{0}$ everywhere on $\Omega_N(\mU)$, and
+\begin{equation}\label{eq:bridge}
+  \left|\mathbb{E}\!\left[f(\mU,\mathbf{s}) \mid \Omega_N(\mU)\right] - \mathbb{E}\!\left[f_\Phi(\mU,\mathbf{s})\right]\right| \;\le\; C_1\, N^{-1}\, e^{-c_1 N}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+For $N \ge N_2$, \eqref{eq:tail_EN} gives $\Pr(\Omega^c) \le \Pr(E^c) \le C_{\mathrm{tail}} e^{-c_1 N} \le \frac{1}{2}$, so $p := \Pr(\Omega) \ge \frac{1}{2}$. On $\Omega$, every eigenvalue of $\tilde{\mZ}$ has modulus $< \rho < 1$, so $\mI_{3L} + \tilde{\mZ} \succ (1-\rho)\mI_{3L}$ and $0 \le f \le \frac{1}{1-\rho}\Tr(\tilde{\mT}_N) \le \frac{B_f}{N}$ (since $\Tr(\tilde{\mT}_N) \le L\|\bar{\mJ}^{-1}\|_2 \le \frac{2L}{\lambda_0 N}$). Everywhere on $\mathcal{S}^N$, $0 \preceq \Phi(\tilde{\mZ}) \preceq (1 - 2^{-1/2})^{-1}\mI_{3L} = (2+\sqrt{2})\mI_{3L}$ gives $0 \le f_\Phi \le \frac{B_\Phi}{N}$. Because $E \subset \Omega$ and $f \equiv f_\Phi$ on $E$,
+\[
+  \mathbb{E}[f \mid \Omega] - \mathbb{E}[f_\Phi] = \Pr(\Omega^c)\,\mathbb{E}[f \mid \Omega] + \mathbb{E}\big[f\,\mathbf{1}_{\Omega\setminus E} - f_\Phi\,\mathbf{1}_{E^c}\big],
+\]
+whose modulus is at most $\frac{B_f}{N}\Pr(\Omega^c) + \frac{\max(B_f,B_\Phi)}{N}\Pr(E^c) \le \frac{B_f + B}{N}\Pr(E^c) \le C_1 N^{-1} e^{-c_1 N}$.
+\end{proof}
+
+\begin{corollary}[Large-$N$ Optimality on the Original Conditional Objective]\label{cor:R7}
+Under the hypotheses of Theorem~\ref{thm:main} and any fixed $\rho \in (0,1)$, set $N_0' := \max(N_0, N_2)$ and $C_2 := \frac{8 C_1}{\gamma(2-\kappa)}$ (both independent of $\mU$ and $\sigma^2$, and explicit up to the universal decoupling constant $C_{\mathrm{dec}}$). Then for all $N \ge N_0'$ and all $\mU \in \U(N)$,
+\[
+  \mathbb{E}\!\left[f(\mU,\mathbf{s}) \mid \Omega_N(\mU)\right] - \mathbb{E}\!\left[f(\F_N^H,\mathbf{s}) \mid \Omega_N(\F_N^H)\right] \;\ge\; \frac{\gamma}{4}(2-\kappa)\, N^{-3}\,\Srms(\mU) - 2 C_1\, N^{-1}\, e^{-c_1 N}.
+\]
+Consequently, for \emph{every} $\mU \in \U(N)$ satisfying $\Srms(\mU) > C_2 N^2 e^{-c_1 N}$,
+\begin{equation}\label{eq:orig_opt}
+  \mathbb{E}\!\left[f(\mU,\mathbf{s}) \mid \Omega_N(\mU)\right] \;>\; \mathbb{E}\!\left[f(\F_N^H,\mathbf{s}) \mid \Omega_N(\F_N^H)\right],
+\end{equation}
+covering all $\alpha$-frequency-spread waveforms ($\Srms \ge c_0 N^\alpha$), all polynomially vanishing bandwidth-spread waveforms ($\Srms \ge c_0 N^{-k}$, e.g.\ a single adjacent Givens rotation with $\Srms = \Theta(N^{-2})$), and all sub-exponentially vanishing perturbations ($\Srms \ge \exp(-N^{1-\epsilon})$), with exact equality on $\Uofdm$.
+\end{corollary}
+\begin{proof}
+Immediate by combining Theorem~\ref{thm:main}(1) with Theorem~\ref{thm:R7} applied to both $\mU$ and $\F_N^H$.
+\end{proof}
+
+\begin{remark}[Illustration of the $e^{-c_1 N}$-Neighborhood Under Hard Thresholding]\label{rem:boundary}
+Inside $0 < \Srms(\mU) \lesssim N^2 e^{-c_1 N}$, moving $\mU(\theta)$ away from $\F_N^H$ can push a single realization $\mathbf{s}^* \in \mathcal{S}^N$ (probability $|\mathcal{S}|^{-N} = e^{-N\ln|\mathcal{S}|}$) across the discontinuous surface $\|\mZ(\mU,\mathbf{s}^*)\|_2 = \rho$, inducing a discrete jump of size $\Theta(N^{-1}e^{-N\ln|\mathcal{S}|})$ in $\mathbb{E}[f \mid \Omega_N(\mU)]$ that overwhelms the continuous $O(N^{-3}\Srms(\mU))$ curvature gain. At $L=1, N=4$ with $\mathcal{S}_{0.5}$, $\rho_{\mathrm{crit}} = 0.64194000$, and a tiny Givens rotation $\theta = 10^{-4}$ ($\Srms = 1.12 \times 10^{-8}$), $128/4096$ realizations cross $\partial\Omega_4$, causing a jump of $+1.403 \times 10^{-3}$ in $\mathbb{E}[f \mid \Omega_4]$ versus $+5.912 \times 10^{-11}$ in $\mathbb{E}[f_\Phi]$ (ratio $2.37 \times 10^7$). Smooth regularization $f_\Phi$ removes this discontinuity cleanly down to $\Srms(\mU) = 0$.
+\end{remark}
+
+%=============================================================================
+\section{Verification Artifacts, Scope Remarks, and Open Directions}\label{sec:artifacts}
+%=============================================================================
+
+All seven modules (\texttt{F1}--\texttt{F7}) are accompanied by self-contained symbolic and numerical verification scripts. Table~\ref{tab:artifacts} summarizes the verification suite; note that the numerical experiments for \texttt{F4}, \texttt{F6}, and \texttt{F7} cover $L \in \{1,2\}$ and $N \le 256$ as finite-dimensional sanity checks, whereas the general-$L$ and large-$N$ conclusions rest on the analytical proofs in Sections~\ref{sec:perturbation}--\ref{sec:bridge}.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of modular results (\texttt{F1}--\texttt{F7}) and independent symbolic/numerical verification scripts.}
+\label{tab:artifacts}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Module} & \textbf{Script} & \textbf{Primary Verification Checks (All Passed, Exit Code 0)} \\
+\midrule
+\texttt{F1} & \texttt{verify\_R1.py} & SymPy exact $4^5=1024$ QPSK enumeration ($214/221$); $8^4=4096$ two-ring QPSK \\
+\texttt{F2} & \texttt{verify\_R2.py} & Exact $N=4$ enum (QPSK, \texttt{Asym-Ass13}, 3-PSK, err $\le 5.6\times 10^{-17}$); $c_1, c_2$ \\
+\texttt{F3} & \texttt{verify\_R3.py} & Non-comm.\ $\mathcal{I}_1,\mathcal{I}_2$ (err $0$); $M_4$ phase diff $0.135$; $L=2$ $\mu_{nm} \sim 36N^{-7}$ \\
+\texttt{F4} & \texttt{verify\_R4.py} & Multiplicity $212$ exact enum; $L=1$ Lemmas~1--4 \& $f_\phi$ across 4 constellations \\
+\texttt{F5} & \texttt{verify\_R5.py} & Rosetta Stone err $\le 7.6\times 10^{-13}$; SymPy $h(\theta)$ series; $F(1,\dots,L) > 0$ \\
+\texttt{F6} & \texttt{verify\_R6.py} & $L=2$ $C^2$ Lemmas~1--4; grad err $\le 1.5\times 10^{-10}$; 16-QAM \& \texttt{Asym-S6} $f_\Phi$ \\
+\texttt{F7} & \texttt{verify\_R7.py} & $L \in \{1,2\}$ $N \le 256$ exponential bridge; $N=4$ boundary-crossing jump demo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Scope Remarks and Manual-Review Checklist.}
+(i)~Because $\mathcal{S}^N$ is a finite discrete probability space, all interchanges of expectation, differentiation, and integration in Lemmas~\ref{lem:F6_L4}--\ref{lem:F7_tail} and Theorems~\ref{thm:R1a}, \ref{thm:F6_rem}--\ref{thm:R7} are finite sums and require no measure-theoretic regularity hypotheses. In the complex quadratic-form tail step (compare also~\cite{rudelson2013}), writing $\mathbf{s} = \mathbf{a} + j\mathbf{b}$ and decoupling the off-diagonal cross-term $\sum_{k\ne l} I_{kl} b_k a_l$ reduces complex constellations with dependent real/imaginary parts (e.g., QPSK) directly to real Hanson--Wright, while our proof of Lemma~\ref{lem:F7_tail} uses de la Pe\~na--Montgomery-Smith decoupling~\cite{delapena1995} plus conditional Hoeffding directly.
+(ii)~In Theorem~\ref{thm:F5_main}(2), the holomorphic functional calculus continuation of $F(\bm{\tau}) = \det(\Psi(\bm{\tau},\cdot)[\mA(\bm{\tau})])$ and the measure-zero deduction for $\{F = 0\}$ on each connected Weyl chamber via~\cite{mityagin2020} are standard complex/real-analytic steps.
+(iii)~A companion Lean~4.35.0 file (\texttt{OFDMCRBConjecture.lean}, zero \texttt{sorry}, standard axioms only) machine-verifies the algebraic and exact-rational inequalities underlying Lemma~\ref{lem:L1_crb}, the uniform grid variance, the scalar comparison inequalities for Theorem~\ref{thm:R1a} ($N \ge 4$), the exact rational ratio $214/221 < 1$ of Theorem~\ref{thm:R1b}, the algebraic identity $c_2 = 13 c_1$, and the scalar exponential dominance step in Corollary~\ref{cor:R7}; it does \emph{not} formalize the analytic $C^2$ Birkhoff--Rearrangement coupling, the holomorphic functional calculus argument, or the decoupling tail inequalities.
+(iv)~Two clean open directions remain: (a)~determining whether the measure-zero exceptional set $\mathcal{Z}_L$ of Theorem~\ref{thm:F5_main}(2) is in fact empty for every $L \ge 3$ (ruling out non-coalescing transcendental coincidences of the reproducing-kernel eigenfunction equation); and (b)~characterizing optimal waveforms when target delays $\tau_\ell(N)$ scale with $N$ (where Remark~\ref{rem:F3_audit}(3) shows $\mu_{nm}$ can degenerate to $\Theta(N^{-7})$).
+
+\section*{Acknowledgments and Disclosure of AI and Computational Assistance}
+In accordance with IEEE guidelines on transparency in research reporting, we disclose the use of AI-assisted tools and computational verification during the preparation of this manuscript. Large language model assistants were used to help organize proof outlines, perform adversarial proof-checking, and polish LaTeX exposition; all mathematical claims, derivations, and final text were critically checked by the authors. Symbolic and numerical verification scripts in Python (using \texttt{SymPy} and \texttt{NumPy}) were used to cross-check exact finite-$N$ enumerations, algebraic identities, and finite-dimensional sanity tests ($L \in \{1,2\}$, $N \le 256$) across modules \texttt{F1}--\texttt{F7}. In addition, the companion Lean~4.35.0 certificate \texttt{OFDMCRBConjecture.lean} formally verifies the algebraic and exact-rational backbone noted in Section~\ref{sec:artifacts} (with zero \texttt{sorry} and standard axioms only), while the analytic $C^2$ coupling, holomorphic functional calculus, and decoupling tail proofs remain human-audited mathematical arguments.
+
+\begin{thebibliography}{9}
+\bibitem{liu2026crb}
+F.~Liu, Y.~Xiong, Y.-F.~Liu, J.~Yang, C.~Masouros, and S.~Jin,
+``CP-OFDM Achieves Lower Ranging CRB Than Frequency-Spread Waveforms in the Large-Sample Regime,''
+arXiv:2605.14451, 2026.
+
+\bibitem{liu2024ofdm}
+F.~Liu, Y.~Zhang, Y.~Xiong, S.~Li, W.~Yuan, F.~Gao, S.~Jin, and G.~Caire,
+``CP-OFDM Achieves the Lowest Average Ranging Sidelobe Under QAM/PSK Constellations,''
+arXiv:2407.06691v3, 2025.
+
+\bibitem{delapena1995}
+V.~H.~de~la~Pe\~na and S.~J.~Montgomery-Smith,
+``Decoupling inequalities for the tail probabilities of multivariate $U$-statistics,''
+\emph{Annals of Probability}, vol.~23, no.~2, pp.~806--816, 1995.
+
+\bibitem{mityagin2020}
+B.~S.~Mityagin,
+``The zero set of a real analytic function,''
+\emph{Mathematical Notes}, vol.~107, no.~3, pp.~529--530, 2020.
+
+\bibitem{rudelson2013}
+M.~Rudelson and R.~Vershynin,
+``Hanson--Wright inequality and sub-Gaussian concentration,''
+\emph{Electronic Communications in Probability}, vol.~18, no.~82, pp.~1--9, 2013.
+\end{thebibliography}
+
+\end{document}
