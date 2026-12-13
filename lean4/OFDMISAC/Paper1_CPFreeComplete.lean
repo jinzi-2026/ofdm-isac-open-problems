@@ -14,7 +14,8 @@ import Mathlib.Tactic.NormNum
 /-!
 # CP-free OFDM: unitary bounds and IDFT attainment
 
-Companion to the CP-free OFDM manuscript and the SOS certificates in this repository.
+**Scope.** These are companion results, not a proof of the entire manuscript.
+They refer to the CP-free OFDM manuscript and the SOS certificates in this repository.
 The main theorem compares the defined EISL functional on unitary matrices for N ≥ 2.
 The G = 1 comparison is a separate inequality for N ≥ 3.
 -/
@@ -1049,7 +1050,8 @@ def matEntry (N : ℕ) (U : Matrix (Fin N) (Fin N) ℂ) (j n : ℕ) : ℂ :=
     if hn : n < N then U ⟨n, hn⟩ ⟨j, hj⟩ else 0
   else 0
 
-/-- Matrix-level CP-Free $\ell_4$-norm objective $\|\tilde{\mathbf{F}}_{2N}\mathbf{U}\|_4^4$. -/
+/-- The autocorrelation expression for the CP-free fourth-power objective.
+The identity with a truncated DFT is a separate step in the manuscript. -/
 noncomputable def cpFreeL4Mat (N : ℕ) (U : Matrix (Fin N) (Fin N) ℂ) : ℝ :=
   (1 / (2 * (N : ℝ))) *
     ∑ j ∈ range N, (‖aperiodicACF N (matEntry N U j) 0‖ ^ 2 +
@@ -1413,8 +1415,8 @@ theorem L1_5_identity_achieves_cp_free_l4_half (N : ℕ) (hN : 1 ≤ N) :
   rw [Finset.sum_congr rfl hcol1, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   field_simp [hN0]
 
-/-- Under insufficient guard $G = 1$ ($M = N + 1$), the Householder waveform
-strictly outperforms OFDM for **EVERY integer `N ≥ 3`** (with exact boundary equality at `N = 2`). -/
+/-- Comparison of the two closed forms for G = 1. The inequality is strict
+for N ≥ 3, with equality at N = 2. The construction of the waveforms is separate. -/
 theorem L1_6_householder_G1_beats_ofdm_all_N (N : ℕ) (hN : 3 ≤ N) :
     ofdmG1Val N < householderG1Val N ∧ householderG1Val 2 = ofdmG1Val 2 := by
   constructor
@@ -1514,6 +1516,43 @@ theorem TS1_cp_free_ofdm_eisl_complete_resolution (N : ℕ) (hN : 2 ≤ N) :
   · intro hN3
     exact (L1_6_householder_G1_beats_ofdm_all_N N hN3).1
 
+/-- The weighted lag expression after the ambiguity-to-autocorrelation reduction.
+The weight at N is a boundary convention for Abel summation. -/
+noncomputable def lagEnergy (N : ℕ) (U : Matrix (Fin N) (Fin N) ℂ) (K : ℕ → ℝ) : ℝ :=
+  ∑ j ∈ range N, (K 0 + ∑ t ∈ Icc 1 (N - 1),
+    2 * K t * ‖aperiodicACF N (matEntry N U j) t‖ ^ 2)
+
+/-- The IDFT attains the weighted-lag bound for every admissible kernel.
+The reduction from the random ambiguity function remains in the manuscript. -/
+theorem idft_maximizes_lagEnergy (N : ℕ) (hN : 2 ≤ N)
+    (K : ℕ → ℝ) (hKN : K N = 0)
+    (hmono : ∀ L, 1 ≤ L → L < N → K (L + 1) ≤ K L) :
+    IsUnitaryMatrix N (idftMatrix N) ∧
+    lagEnergy N (idftMatrix N) K =
+      (N : ℝ) * K 0 + (2 / (N : ℝ)) * ∑ t ∈ Icc 1 (N - 1), K t * ((N : ℝ) - (t : ℝ)) ^ 2 ∧
+    ∀ U, IsUnitaryMatrix N U → lagEnergy N U K ≤ lagEnergy N (idftMatrix N) K := by
+  have hpos : (N : ℝ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
+  have heq : lagEnergy N (idftMatrix N) K =
+      (N : ℝ) * K 0 + (2 / (N : ℝ)) * ∑ t ∈ Icc 1 (N - 1), K t * ((N : ℝ) - (t : ℝ)) ^ 2 := by
+    have hsum : ∀ j ∈ range N, (∑ t ∈ Icc 1 (N - 1),
+        2 * K t * ‖aperiodicACF N (matEntry N (idftMatrix N) j) t‖ ^ 2) =
+        ∑ t ∈ Icc 1 (N - 1), 2 * K t * (((N : ℝ) - (t : ℝ)) / (N : ℝ)) ^ 2 := by
+      intro j hj
+      refine sum_congr rfl fun t ht => ?_
+      have h := (mem_Icc.mp ht).2
+      rw [L1_3_idft_aperiodic_acf_norm_sq N (by omega) j t (mem_range.mp hj) (by omega)]
+    unfold lagEnergy
+    rw [sum_add_distrib, sum_congr rfl hsum, sum_const, sum_const, card_range,
+      nsmul_eq_mul, nsmul_eq_mul, mul_sum, mul_sum]
+    congr 1
+    refine sum_congr rfl fun _ _ => ?_
+    field_simp
+  refine ⟨L1_2_idft_is_unitary N (by omega), heq, ?_⟩
+  intro U hU
+  rw [heq]
+  have hu := L1_1_unitary_matrix_cp_free_bound N hN U hU
+  exact unconditional_2D_monotone_kernel_bound N hN (matEntry N U) hu.1 hu.2.1 K hKN hmono
+
 end OFDMISAC.Paper1
 
 #print axioms OFDMISAC.Paper1.P_NL_nonneg
@@ -1524,3 +1563,4 @@ end OFDMISAC.Paper1
 #print axioms OFDMISAC.Paper1.L1_5_identity_achieves_cp_free_l4_half
 #print axioms OFDMISAC.Paper1.L1_6_householder_G1_beats_ofdm_all_N
 #print axioms OFDMISAC.Paper1.TS1_cp_free_ofdm_eisl_complete_resolution
+#print axioms OFDMISAC.Paper1.idft_maximizes_lagEnergy

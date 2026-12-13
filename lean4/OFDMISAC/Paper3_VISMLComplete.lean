@@ -15,9 +15,11 @@ import Mathlib.Tactic.NormNum
 /-!
 # VISML: periodic and aperiodic autocorrelation inequalities
 
-Companion to the VISML manuscript and the existing moment certificates.
+**Scope.** These are companion results, not a proof of the entire manuscript.
+They refer to the VISML manuscript and the existing moment certificates.
 The variance functionals below are explicit algebraic definitions. The results
 concern those expressions, with the moment and dimension constraints in each statement.
+FinitePACF.lean gives a separate proof for the actual square-QAM distribution.
 -/
 
 namespace OFDMISAC.Paper3
@@ -25,7 +27,7 @@ namespace OFDMISAC.Paper3
 open Finset BigOperators
 open scoped Matrix
 
-/-! ## 1. True Complex-Matrix P-ACF Hoeffding Global Optimality Theorem (`L3_1`) -/
+/-! ## 1. Algebraic lower bound for the periodic expression (L3_1) -/
 
 /-- Genuine complex unitary matrix predicate on `Matrix (Fin N) (Fin N) ℂ`. -/
 def IsUnitaryMatrix (N : ℕ) (V : Matrix (Fin N) (Fin N) ℂ) : Prop :=
@@ -77,23 +79,99 @@ noncomputable def pacfVarW2 (N : ℕ) (mu4 mu6 gamma4Sq : ℝ) (V : Matrix (Fin 
         16 * (mu4 - 2) ^ 2 * (invA N V k l * invA N V l k).re
     else 0
 
-/-- Third-order Hoeffding variance `Var(W_3)`. -/
+/-- Sum over ordered triples of distinct indices, including both orders of b and c.
+Third-order expression `Var(W_3)`. -/
 noncomputable def pacfVarW3 (N : ℕ) (mu4 : ℝ) (V : Matrix (Fin N) (Fin N) ℂ) : ℝ :=
   ∑ a : Fin N, ∑ b : Fin N, ∑ c : Fin N,
-    if a ≠ b ∧ a ≠ c ∧ b < c then
+    if a ≠ b ∧ a ≠ c ∧ b ≠ c then
       4 * mu4 * ‖invB N V a b c‖ ^ 2 + 16 * (mu4 - 1) * ‖invC N V a b c‖ ^ 2
     else 0
 
-/-- Fourth-order Hoeffding variance `Var(W_4)`. -/
+/-- Sum over ordered quadruples of distinct indices, including both orders of each pair.
+Fourth-order expression `Var(W_4)`. -/
 noncomputable def pacfVarW4 (N : ℕ) (V : Matrix (Fin N) (Fin N) ℂ) : ℝ :=
   ∑ a : Fin N, ∑ b : Fin N, ∑ c : Fin N, ∑ d : Fin N,
-    if a < b ∧ c < d ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d then
+    if a ≠ b ∧ c ≠ d ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d then
       4 * ‖invD N V a b c d‖ ^ 2
     else 0
 
-/-- Complete 4-order orthogonal Hoeffding variance `Var(‖V s‖_4^4) = ∑_{r=1}^4 Var(W_r)`. -/
+/-- Algebraic expression from the manuscript. The probabilistic identification is not proved here.
+Proposed Hoeffding variance `Var(‖V s‖_4^4) = ∑_{r=1}^4 Var(W_r)`. -/
 noncomputable def pacfVarTotal (N : ℕ) (mu4 mu6 mu8 gamma4Sq : ℝ) (V : Matrix (Fin N) (Fin N) ℂ) : ℝ :=
   pacfVarW1 N mu4 mu6 mu8 V + pacfVarW2 N mu4 mu6 gamma4Sq V + pacfVarW3 N mu4 V + pacfVarW4 N V
+
+
+private lemma pacf_on_disjoint_columns {N : ℕ} {mu4 mu6 mu8 gamma4Sq : ℝ}
+    {V : Matrix (Fin N) (Fin N) ℂ}
+    (hQ1 : ∀ k : Fin N, invQ N V k = 1)
+    (hoff : ∀ n x y : Fin N, x ≠ y → V n x = 0 ∨ V n y = 0) :
+    pacfVarTotal N mu4 mu6 mu8 gamma4Sq V = (N : ℝ) * (mu8 - mu4 ^ 2) := by
+  have hW1_1 : pacfVarW1 N mu4 mu6 mu8 V =
+      (N : ℝ) * (mu8 - mu4 ^ 2) := by
+    unfold pacfVarW1
+    have hterm : ∀ k ∈ (Finset.univ : Finset (Fin N)),
+        (invQ N V k) ^ 2 * (mu8 - mu4 ^ 2) +
+          8 * invQ N V k *
+            (1 - invQ N V k) * (mu6 - mu4) +
+          16 * (1 - invQ N V k) ^ 2 * (mu4 - 1) =
+        mu8 - mu4 ^ 2 := by
+      intro k _
+      rw [hQ1 k]
+      ring
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hW2_1 : pacfVarW2 N mu4 mu6 gamma4Sq V = 0 := by
+    unfold pacfVarW2
+    refine Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun l _ => ?_
+    split_ifs with hkl
+    · have hne : k ≠ l := ne_of_lt hkl
+      have hR0 : invR N V k l = 0 := by
+        unfold invR
+        refine Finset.sum_eq_zero fun n _ => ?_
+        rcases hoff n k l hne with h0 | h0 <;> simp [h0]
+      have hS0 : invS N V k l = 0 := by
+        unfold invS
+        refine Finset.sum_eq_zero fun n _ => ?_
+        rcases hoff n k l hne with h0 | h0 <;> simp [h0]
+      have hAkl0 : invA N V k l = 0 := by
+        unfold invA
+        refine Finset.sum_eq_zero fun n _ => ?_
+        rcases hoff n k l hne with h0 | h0 <;> simp [h0]
+      have hAlk0 : invA N V l k = 0 := by
+        unfold invA
+        refine Finset.sum_eq_zero fun n _ => ?_
+        rcases hoff n k l hne with h0 | h0 <;> simp [h0]
+      simp [hR0, hS0, hAkl0, hAlk0]
+    · rfl
+  have hW3_1 : pacfVarW3 N mu4 V = 0 := by
+    unfold pacfVarW3
+    refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b _ => Finset.sum_eq_zero fun c _ => ?_
+    split_ifs with hcond
+    · have hbc : b ≠ c := hcond.2.2
+      have hB0 : invB N V a b c = 0 := by
+        unfold invB
+        refine Finset.sum_eq_zero fun n _ => ?_
+        rcases hoff n b c hbc with h0 | h0 <;> simp [h0]
+      have hC0 : invC N V a b c = 0 := by
+        unfold invC
+        refine Finset.sum_eq_zero fun n _ => ?_
+        rcases hoff n b c hbc with h0 | h0 <;> simp [h0]
+      simp [hB0, hC0]
+    · rfl
+  have hW4_1 : pacfVarW4 N V = 0 := by
+    unfold pacfVarW4
+    refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b _ =>
+      Finset.sum_eq_zero fun c _ => Finset.sum_eq_zero fun d _ => ?_
+    split_ifs with hcond
+    · have hab : a ≠ b := hcond.1
+      have hD0 : invD N V a b c d = 0 := by
+        unfold invD
+        refine Finset.sum_eq_zero fun n _ => ?_
+        rcases hoff n a b hab with h0 | h0 <;> simp [h0]
+      simp [hD0]
+    · rfl
+  unfold pacfVarTotal
+  rw [hW1_1, hW2_1, hW3_1, hW4_1]
+  ring
 
 private lemma complex_neg_norm_le_re (z : ℂ) : -‖z‖ ≤ z.re := by
   have hnsq : z.re ^ 2 + z.im ^ 2 = ‖z‖ ^ 2 := by
@@ -104,16 +182,8 @@ private lemma complex_neg_norm_le_re (z : ℂ) : -‖z‖ ≤ z.re := by
   have hn : 0 ≤ ‖z‖ := norm_nonneg z
   nlinarith
 
-/-- Full Complex-Matrix P-ACF Hoeffding Global Optimality Theorem (`Theorem V1.2`):
-For any radial moment tuple `(μ_4, μ_6, μ_8, |γ_4|^2)` satisfying radial Cauchy–Schwarz
-(`1 ≤ μ_4`, `0 ≤ |γ_4|^2 ≤ μ_4^2`, `(μ_4 - 2)^2 ≤ μ_6 - 4 μ_4 + 4`):
-1. `0 ≤ Var(W_2)`, `0 ≤ Var(W_3)`, and `0 ≤ Var(W_4)` for **every** matrix `V : Matrix (Fin N) (Fin N) ℂ`;
-2. At `V = 1` (OFDM `U = F_Nᴴ` under `V = F_N U`), `pacfVarTotal 1 = N * (μ_8 - μ_4^2)`;
-3. Every unitary `V` (`Vᴴ * V = 1 ∧ V * Vᴴ = 1`) satisfies `0 ≤ Q_k(V) ≤ 1` for all `k`;
-4. Whenever `f_0 = 16(μ_4 - 1) - (μ_8 - μ_4^2) ≥ 0` and `f_1 = 8(μ_6 - μ_4) - 2(μ_8 - μ_4^2) ≥ 0`,
-   every unitary `V` obeys
-   `min f_0 f_1 * (N - ∑_k Q_k(V)) ≤ pacfVarTotal V - pacfVarTotal 1` and `0 ≤ min f_0 f_1 * (N - ∑_k Q_k(V))`
-   (strictly positive whenever `f_0 > 0`, `f_1 > 0`, and `∑_k Q_k(V) < N`). -/
+/-- A quantitative bound for pacfVarTotal over unitary matrices under the listed
+moment assumptions. The algebraic expression is defined above. -/
 theorem L3_1_pacf_hoeffding_global_optimality (N : ℕ) (mu4 mu6 mu8 gamma4Sq : ℝ)
     (hmu4 : 1 ≤ mu4) (hg_nn : 0 ≤ gamma4Sq) (hg_le : gamma4Sq ≤ mu4 ^ 2)
     (hcs6 : (mu4 - 2) ^ 2 ≤ mu6 - 4 * mu4 + 4) :
@@ -197,19 +267,6 @@ theorem L3_1_pacf_hoeffding_global_optimality (N : ℕ) (mu4 mu6 mu8 gamma4Sq : 
         simp [Matrix.one_apply_ne hnk]
       · intro hk
         exact False.elim (hk (Finset.mem_univ k))
-    have hW1_1 : pacfVarW1 N mu4 mu6 mu8 (1 : Matrix (Fin N) (Fin N) ℂ) =
-        (N : ℝ) * (mu8 - mu4 ^ 2) := by
-      unfold pacfVarW1
-      have hterm : ∀ k ∈ (Finset.univ : Finset (Fin N)),
-          (invQ N (1 : Matrix (Fin N) (Fin N) ℂ) k) ^ 2 * (mu8 - mu4 ^ 2) +
-            8 * invQ N (1 : Matrix (Fin N) (Fin N) ℂ) k *
-              (1 - invQ N (1 : Matrix (Fin N) (Fin N) ℂ) k) * (mu6 - mu4) +
-            16 * (1 - invQ N (1 : Matrix (Fin N) (Fin N) ℂ) k) ^ 2 * (mu4 - 1) =
-          mu8 - mu4 ^ 2 := by
-        intro k _
-        rw [hQ1 k]
-        ring
-      rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     have hoff : ∀ (n x y : Fin N), x ≠ y →
         (1 : Matrix (Fin N) (Fin N) ℂ) n x = 0 ∨ (1 : Matrix (Fin N) (Fin N) ℂ) n y = 0 := by
       intro n x y hxy
@@ -219,59 +276,7 @@ theorem L3_1_pacf_hoeffding_global_optimality (N : ℕ) (mu4 mu6 mu8 gamma4Sq : 
         exact Matrix.one_apply_ne hny
       · left
         exact Matrix.one_apply_ne hnx
-    have hW2_1 : pacfVarW2 N mu4 mu6 gamma4Sq (1 : Matrix (Fin N) (Fin N) ℂ) = 0 := by
-      unfold pacfVarW2
-      refine Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun l _ => ?_
-      split_ifs with hkl
-      · have hne : k ≠ l := ne_of_lt hkl
-        have hR0 : invR N (1 : Matrix (Fin N) (Fin N) ℂ) k l = 0 := by
-          unfold invR
-          refine Finset.sum_eq_zero fun n _ => ?_
-          rcases hoff n k l hne with h0 | h0 <;> simp [h0]
-        have hS0 : invS N (1 : Matrix (Fin N) (Fin N) ℂ) k l = 0 := by
-          unfold invS
-          refine Finset.sum_eq_zero fun n _ => ?_
-          rcases hoff n k l hne with h0 | h0 <;> simp [h0]
-        have hAkl0 : invA N (1 : Matrix (Fin N) (Fin N) ℂ) k l = 0 := by
-          unfold invA
-          refine Finset.sum_eq_zero fun n _ => ?_
-          rcases hoff n k l hne with h0 | h0 <;> simp [h0]
-        have hAlk0 : invA N (1 : Matrix (Fin N) (Fin N) ℂ) l k = 0 := by
-          unfold invA
-          refine Finset.sum_eq_zero fun n _ => ?_
-          rcases hoff n k l hne with h0 | h0 <;> simp [h0]
-        simp [hR0, hS0, hAkl0, hAlk0]
-      · rfl
-    have hW3_1 : pacfVarW3 N mu4 (1 : Matrix (Fin N) (Fin N) ℂ) = 0 := by
-      unfold pacfVarW3
-      refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b _ => Finset.sum_eq_zero fun c _ => ?_
-      split_ifs with hcond
-      · have hbc : b ≠ c := ne_of_lt hcond.2.2
-        have hB0 : invB N (1 : Matrix (Fin N) (Fin N) ℂ) a b c = 0 := by
-          unfold invB
-          refine Finset.sum_eq_zero fun n _ => ?_
-          rcases hoff n b c hbc with h0 | h0 <;> simp [h0]
-        have hC0 : invC N (1 : Matrix (Fin N) (Fin N) ℂ) a b c = 0 := by
-          unfold invC
-          refine Finset.sum_eq_zero fun n _ => ?_
-          rcases hoff n b c hbc with h0 | h0 <;> simp [h0]
-        simp [hB0, hC0]
-      · rfl
-    have hW4_1 : pacfVarW4 N (1 : Matrix (Fin N) (Fin N) ℂ) = 0 := by
-      unfold pacfVarW4
-      refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b _ =>
-        Finset.sum_eq_zero fun c _ => Finset.sum_eq_zero fun d _ => ?_
-      split_ifs with hcond
-      · have hab : a ≠ b := ne_of_lt hcond.1
-        have hD0 : invD N (1 : Matrix (Fin N) (Fin N) ℂ) a b c d = 0 := by
-          unfold invD
-          refine Finset.sum_eq_zero fun n _ => ?_
-          rcases hoff n a b hab with h0 | h0 <;> simp [h0]
-        simp [hD0]
-      · rfl
-    unfold pacfVarTotal
-    rw [hW1_1, hW2_1, hW3_1, hW4_1]
-    ring
+    exact pacf_on_disjoint_columns hQ1 hoff
   have hQ_bounds : ∀ V : Matrix (Fin N) (Fin N) ℂ, IsUnitaryMatrix N V →
       ∀ k : Fin N, 0 ≤ invQ N V k ∧ invQ N V k ≤ 1 := by
     intro V hV k
@@ -340,13 +345,54 @@ theorem L3_1_pacf_hoeffding_global_optimality (N : ℕ) (mu4 mu6 mu8 gamma4Sq : 
   unfold pacfVarTotal
   linarith
 
-/-! ## 2. Exact Moment-to-Unitary Bridge, QPSK Witness & `S_K` Blow-Up (`L3_2`) -/
+/-! ## 2. Moment conditions and finite examples (L3_2) -/
 
 noncomputable def mu4QAM (M : ℝ) : ℝ := (7 * M - 13) / (5 * (M - 1))
 noncomputable def mu6QAM (M : ℝ) : ℝ := 9 * (9 * M ^ 2 - 40 * M + 51) / (35 * (M - 1) ^ 2)
 noncomputable def mu8QAM (M : ℝ) : ℝ :=
   9 * (83 * M ^ 3 - 637 * M ^ 2 + 1897 * M - 2183) / (175 * (M - 1) ^ 3)
 noncomputable def gamma4QAM (M : ℝ) : ℝ := -3 * (M + 1) / (5 * (M - 1))
+
+
+private lemma qam_admissible (L : ℕ) (hL : 3 ≤ L) :
+    let M := (L : ℝ) ^ 2
+    1 ≤ mu4QAM M ∧ gamma4QAM M ^ 2 ≤ mu4QAM M ^ 2 ∧
+    (mu4QAM M - 2) ^ 2 ≤ mu6QAM M - 4 * mu4QAM M + 4 := by
+  dsimp only
+  have hLr : (3 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL
+  set M : ℝ := (L : ℝ) ^ 2 with hM_def
+  have hM9 : (9 : ℝ) ≤ M := by nlinarith
+  have hM1 : (0 : ℝ) < M - 1 := by linarith
+  have hM1_ne : M - 1 ≠ 0 := ne_of_gt hM1
+  set t : ℝ := M - 4 with ht_def
+  have ht5 : (5 : ℝ) ≤ t := by linarith
+  have hmu4_ge1 : 1 ≤ mu4QAM M := by
+    have hid : mu4QAM M - 1 = 2 * t / (5 * (M - 1)) := by
+      unfold mu4QAM
+      rw [ht_def]
+      field_simp [hM1_ne]
+      ring
+    have hpos : 0 < 2 * t / (5 * (M - 1)) := by positivity
+    linarith
+  have hg_le : gamma4QAM M ^ 2 ≤ mu4QAM M ^ 2 := by
+    have hid : mu4QAM M ^ 2 - gamma4QAM M ^ 2 = 8 * t / (5 * (M - 1)) := by
+      unfold mu4QAM gamma4QAM
+      rw [ht_def]
+      field_simp [hM1_ne]
+      ring
+    have hpos : 0 < 8 * t / (5 * (M - 1)) := by positivity
+    linarith
+  have hcs6 : (mu4QAM M - 2) ^ 2 ≤ mu6QAM M - 4 * mu4QAM M + 4 := by
+    have hid : (mu6QAM M - 4 * mu4QAM M + 4) - (mu4QAM M - 2) ^ 2 =
+        2 * t * (31 * t - 15) / (175 * (M - 1) ^ 2) := by
+      unfold mu4QAM mu6QAM
+      rw [ht_def]
+      field_simp [hM1_ne]
+      ring
+    have h31 : 0 < 31 * t - 15 := by linarith
+    have hpos : 0 < 2 * t * (31 * t - 15) / (175 * (M - 1) ^ 2) := by positivity
+    linarith
+  exact ⟨hmu4_ge1, hg_le, hcs6⟩
 
 def qpskReR : Fin 4 → ℝ
   | 0 => 1
@@ -360,16 +406,9 @@ def qpskImR : Fin 4 → ℝ
   | 2 => 0
   | 3 => -1
 
-/-- Complete Constellation Instantiation & Counterexample Theorem:
-1. **All Square `L^2`-QAM (`L ≥ 3`):** Proves every radial Cauchy–Schwarz hypothesis of `L3_1`
-   plus `f_0(L^2) > 0` and `f_1(L^2) > 0`, hence direct unitary global optimality `pacfVarTotal 1 ≤ pacfVarTotal V`
-   over all `V : Matrix (Fin N) (Fin N) ℂ` (`IsUnitaryMatrix N V`);
-2. **Uniform Disk:** `f_0 = 176/45 > 0` and `f_1 = 112/45 > 0`;
-3. **QPSK `H_{π/4}` Non-Uniqueness (`M = 4`, `f_0 = f_1 = 0`):** Every QPSK pair `(a, b) ∈ Fin 4 × Fin 4`
-   satisfies `‖(H_{π/4} s)_0‖^4 + ‖(H_{π/4} s)_1‖^4 = 3` identically;
-4. **`S_K` Sub-Gaussian Counterexample Blow-Up (`Prove Negation` of sufficiency of `μ_4 < 2`):**
-   For all `K ≥ 5`, `E[|s|^2] = 1` and `μ_4(S_K) < 5/4 < 2`; yet for all `K ≥ 121`,
-   `μ_8(S_K) ≥ K / 16` drives **both** `f_0(S_K) < 0` and `f_1(S_K) < 0`! -/
+/-- Positive gaps and a unitary bound for square-QAM moments, two numerical
+gaps for disk moments, a QPSK identity, and the failure of the sufficient gap
+conditions for the two-ring example at K ≥ 121. -/
 theorem L3_2_pacf_constellations_witness_and_counterexample :
     (∀ (L N : ℕ), 3 ≤ L →
       let M : ℝ := (L : ℝ) ^ 2
@@ -410,32 +449,7 @@ theorem L3_2_pacf_constellations_witness_and_counterexample :
     have hM1_ne : M - 1 ≠ 0 := ne_of_gt hM1
     set t : ℝ := M - 4 with ht_def
     have ht5 : (5 : ℝ) ≤ t := by linarith
-    have hmu4_ge1 : 1 ≤ mu4QAM M := by
-      have hid : mu4QAM M - 1 = 2 * t / (5 * (M - 1)) := by
-        unfold mu4QAM
-        rw [ht_def]
-        field_simp [hM1_ne]
-        ring
-      have hpos : 0 < 2 * t / (5 * (M - 1)) := by positivity
-      linarith
-    have hg_le : gamma4QAM M ^ 2 ≤ mu4QAM M ^ 2 := by
-      have hid : mu4QAM M ^ 2 - gamma4QAM M ^ 2 = 8 * t / (5 * (M - 1)) := by
-        unfold mu4QAM gamma4QAM
-        rw [ht_def]
-        field_simp [hM1_ne]
-        ring
-      have hpos : 0 < 8 * t / (5 * (M - 1)) := by positivity
-      linarith
-    have hcs6 : (mu4QAM M - 2) ^ 2 ≤ mu6QAM M - 4 * mu4QAM M + 4 := by
-      have hid : (mu6QAM M - 4 * mu4QAM M + 4) - (mu4QAM M - 2) ^ 2 =
-          2 * t * (31 * t - 15) / (175 * (M - 1) ^ 2) := by
-        unfold mu4QAM mu6QAM
-        rw [ht_def]
-        field_simp [hM1_ne]
-        ring
-      have h31 : 0 < 31 * t - 15 := by linarith
-      have hpos : 0 < 2 * t * (31 * t - 15) / (175 * (M - 1) ^ 2) := by positivity
-      linarith
+    obtain ⟨hmu4_ge1, hg_le, hcs6⟩ := qam_admissible L hL
     have hf0 : 16 * (mu4QAM M - 1) - (mu8QAM M - mu4QAM M ^ 2) =
         (716 * t ^ 3 + 5988 * t ^ 2 + 9000 * t) / (175 * (M - 1) ^ 3) := by
       unfold mu4QAM mu8QAM
@@ -613,7 +627,7 @@ theorem L3_2_pacf_constellations_witness_and_counterexample :
       linarith
     exact ⟨hf0_neg, hf1_neg⟩
 
-/-! ## 3. Both-Sides Matrix A-ACF QPSK Refutations at `N = 2, 3` & Continuous-PSK Collapse (`L3_3`) -/
+/-! ## 3. Aperiodic QPSK sums and constant-modulus formulas (L3_3) -/
 
 def qpskReZ : Fin 4 → ℤ
   | 0 => 1
@@ -741,16 +755,8 @@ noncomputable def varH2CircOFDM (N : ℕ) (mu4 mu6 : ℝ) : ℝ :=
 noncomputable def varH3OFDM (N : ℕ) (mu4 : ℝ) : ℝ :=
   4 * ((N : ℝ) ^ 2 - 1) * ((N : ℝ) ^ 2 - 4) / (45 * (N : ℝ)) * (5 * mu4 - 4)
 
-/-- Complete Both-Sides Matrix A-ACF QPSK Refutations (`N = 2, 3`)
-and All-`N` Continuous-PSK Collapse (`1/2, 32/9, 41/4`):
-1. **`N = 2` (16 QPSK pairs):** `Var(W_A(I_2 s)) = 0 < 1 = Var(W_A(F_2ᴴ s))`;
-2. **`N = 3` (64 QPSK triples, BOTH matrices `U_3^*` AND `F_3ᴴ` evaluated):**
-   `Var(W_A(U_3^* s)) = 1` (`64 * 4^2 * 1 = 1024`) while `Var(W_A(F_3ᴴ s)) = 80 / 27`
-   (`sum_{64} (144 W_A(F_3ᴴ s) - 1680)^2 = (3932160, 0)` in `ℤ[√3]`, `3932160 / (64 * 144^2) = 80 / 27`),
-   proving `1 < 80 / 27` with both sides derived from explicit matrix actions;
-3. **All-`N` Continuous-PSK Collapse (`μ_4 = μ_6 = μ_8 = 1`):**
-   `varH1OFDM N 1 1 1 + varH2CircOFDM N 1 1 + varH3OFDM N 1 = (N^2 - 1)(3 N^2 - 7) / (15 N)`,
-   yielding `1/2` (`N=2`), `32/9` (`N=3`, beaten by `105/32`), and `41/4` (`N=4`, beaten by DCT-III `317/32`). -/
+/-- Integer sums for the specified N = 2 and N = 3 QPSK tables, the
+constant-modulus specialization of the OFDM expression, and two scalar comparisons. -/
 theorem L3_3_aacf_qpsk_N2_N3_both_sides_matrix_refutation :
     ((∀ a b : Fin 4, WA_N2_SC a b = 6) ∧
       sumFin4 (fun a => sumFin4 (fun b => WA_N2_OFDM_scaled16 a b)) = 16 * 20 ∧
@@ -780,7 +786,7 @@ theorem L3_3_aacf_qpsk_N2_N3_both_sides_matrix_refutation :
     ring
   · constructor <;> norm_num
 
-/-! ## 4. Complete Subcarrier Phase-Ramp Dichotomy & All-`N` Gaussian Collapse (`L3_4`) -/
+/-! ## 4. Phase-ramp comparisons and Gaussian moments (L3_4) -/
 
 noncomputable def deltaPhasePlain (N : ℕ) : ℝ :=
   ((N : ℝ) - 1) * ((N : ℝ) ^ 3 + (N : ℝ) ^ 2 - 109 * (N : ℝ) + 251) / (45 * (N : ℝ))
@@ -791,16 +797,8 @@ noncomputable def deltaPhaseRampEven (N : ℕ) : ℝ :=
 noncomputable def deltaPhaseRampOdd (N : ℕ) : ℝ :=
   -(((N : ℝ) ^ 2 - 1) * (7 * (N : ℝ) ^ 2 + 17)) / (360 * (N : ℝ))
 
-/-- Complete Subcarrier Phase-Ramp Law & Gaussian Collapse:
-1. **All-`N ≥ 2` Gaussian Collapse:** At `(μ_4, μ_6, μ_8, γ_4) = (2, 6, 24, 0)`, all `1/N` terms cancel
-   and `VISML_{A-ACF}(F_Nᴴ) = 4 N (14 N^2 + 1) / 3`;
-2. **Exact Small-`N` Coincidence (`N ∈ {3, 4, 5}`):** Plain `F_Nᴴ` achieves the exact optimal phase value
-   (`deltaPhasePlain 3 = deltaPhaseRampOdd 3 = -16/27`, `deltaPhasePlain 4 = deltaPhaseRampEven 4 = -7/4`,
-   `deltaPhasePlain 5 = deltaPhaseRampOdd 5 = -64/25`);
-3. **All-`N ≥ 6` Linear Phase-Ramp Dominance:** `deltaPhaseRampEven N < deltaPhasePlain N` and
-   `deltaPhaseRampOdd N < deltaPhasePlain N` for all `N ≥ 6`;
-4. **All-`N ≥ 9` Plain-OFDM Phase Sign Flip (Saddle Regime):** `0 < deltaPhasePlain N` for all `N ≥ 9`,
-   whereas `deltaPhaseRampEven N < 0` and `deltaPhaseRampOdd N < 0`. -/
+/-- At Gaussian moments the displayed OFDM terms simplify. The plain and ramp
+expressions agree for the stated parities at N = 3, 4, 5. Strict comparisons hold for N ≥ 6. -/
 theorem L3_4_aacf_phase_ramp_law_and_gaussian_collapse :
     (∀ N : ℕ, 2 ≤ N →
       varH1OFDM N 2 6 24 + varH2CircOFDM N 2 6 + varH3OFDM N 2 =
@@ -872,7 +870,7 @@ theorem L3_4_aacf_phase_ramp_law_and_gaussian_collapse :
       rw [neg_div]
       exact neg_neg_of_pos (div_pos hnum hden)
 
-/-! ## 5. Full Moment-to-Elimination Deduction Chain for SC, OTFS & AFDM (`L3_5`) -/
+/-! ## 5. Leading coefficients for SC, OTFS and AFDM (L3_5) -/
 
 noncomputable def cH23 (M : ℝ) : ℝ :=
   (23903 * M ^ 2 - 96994 * M + 107903) / (63000 * (M - 1) ^ 2)
@@ -894,17 +892,9 @@ noncomputable def deltaOTFS (Md Kd : ℕ) : ℝ :=
 noncomputable def deltaAFDM (N : ℕ) : ℝ :=
   if N = 3 then 14 / 57 else ((N : ℝ) ^ 2 - 5) / (2 * (N : ℝ) ^ 2 + 1)
 
-/-- Complete Moment-to-Elimination Deduction Chain (`Theorem V4b.2 & Corollary V4b.2.1`):
-1. **Moment Derivation:** `cH23(M)`, `cLin(M) = (4/9) f_0(M) + (2/9) f_1(M)`, and `cQuad(M)` follow
-   identically from `(mu4QAM M, mu6QAM M, mu8QAM M, gamma4QAM M)` for all `M ≠ 1`;
-2. **Exact Origin of `1673 / 10480`:** At 9-QAM (`M = 9`), `cH23 9 / cLin 9 = 1673 / 10480` **exactly**,
-   and for **every** square `L^2`-QAM (`L ≥ 3`, `M = L^2`), `0 < cLin M`, `0 < cQuad M`, and
-   `cH23 M / cLin M ≤ 1673 / 10480`;
-3. **16-QAM Quadratic Tightening:** At `M = 16`, `δ = 14507 / 100000 < 1673 / 10480` already satisfies
-   `cH23 16 < cLin 16 * δ + cQuad 16 * δ^2` (eliminating `> 85.49%` of `[0, 1]`);
-4. **End-to-End Leading-`N^3` VISML Elimination:** For all `L ≥ 3` (`M = L^2`), the first-order `H_1`
-   excess `N^3 (cLin M * δ + cQuad M * δ^2)` strictly dominates `N^3 * cH23 M` for Single-Carrier
-   (`∀ N ≥ 2`), OTFS (`∀ Md ≥ 1, Kd ≥ 2`), and AFDM (`∀ N ≥ 3`). -/
+/-- Moment identities, the threshold 1673/10480, and comparisons of the leading
+terms for the specified SC, OTFS and AFDM dispersions. Bounds on lower-order terms
+and a global comparison of aperiodic variances are separate problems. -/
 theorem L3_5_aacf_global_elimination_deduction_chain :
     (∀ M : ℝ, M ≠ 1 →
       cH23 M = (11 * mu4QAM M ^ 2 - 12 * mu4QAM M + 2 * mu6QAM M + 8) / 45 -
@@ -1027,7 +1017,7 @@ theorem L3_5_aacf_global_elimination_deduction_chain :
           linarith
       exact hdom_of_gt (N : ℝ) (deltaAFDM N) (by linarith) hd
 
-/-! ## 6. Unified Top-Level VISML Resolution Theorem (`TS3`) -/
+/-! ## 6. Combined inequalities for L ≥ 3 and N ≥ 6 (TS3) -/
 
 /-- Combines the periodic variance inequality for the QAM moments, the
 two-ring moment example, the finite QPSK sums, and the phase and leading-term
@@ -1067,6 +1057,127 @@ theorem TS3_ofdm_visml_complete_resolution (L N : ℕ) (hL : 3 ≤ L) (hN : 6 �
   · have hM := hL35.2.2.2 L hL
     exact ⟨hM.2.2.2.1 N (by omega), hM.2.2.2.2.2 N (by omega)⟩
 
+/-- A unit-modulus coefficient in a different row for each column.
+This allows both permutations and independent column phases. -/
+def IsPhasePermutation (N : ℕ) (V : Matrix (Fin N) (Fin N) ℂ) : Prop :=
+  ∃ σ : Equiv.Perm (Fin N), ∀ k : Fin N,
+    ‖V (σ k) k‖ = 1 ∧ ∀ i, i ≠ σ k → V i k = 0
+
+private lemma squared_column_sum {N : ℕ} {V : Matrix (Fin N) (Fin N) ℂ}
+    (hV : IsUnitaryMatrix N V) (k : Fin N) :
+    ∑ n : Fin N, ‖V n k‖ ^ 2 = 1 := by
+  have hd := congrArg Complex.re (congr_fun (congr_fun hV.1 k) k)
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply_eq,
+    Complex.one_re, Complex.re_sum] at hd
+  refine Eq.trans (Finset.sum_congr rfl ?_) hd
+  intro n _
+  rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.ofReal_re,
+    Complex.normSq_eq_norm_sq]
+
+private lemma unit_support {N : ℕ} (v : Fin N → ℂ)
+    (hs : ∑ i, ‖v i‖ ^ 2 = 1) (k : Fin N) (hk : ‖v k‖ = 1) :
+    ∀ i, i ≠ k → v i = 0 := by
+  have he : ∑ i ∈ univ.erase k, ‖v i‖ ^ 2 = 0 := by
+    rw [sum_erase_eq_sub (mem_univ k), hs, hk]
+    norm_num
+  intro i hi
+  have h := (sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg ‖v j‖)).mp he i
+    (mem_erase.mpr ⟨hi, mem_univ _⟩)
+  exact norm_eq_zero.mp (sq_eq_zero_iff.mp h)
+
+lemma phasePermutation_of_Q {N : ℕ} {V : Matrix (Fin N) (Fin N) ℂ}
+    (hV : IsUnitaryMatrix N V) (hq : ∀ k, invQ N V k = 1) :
+    IsPhasePermutation N V := by
+  have he : ∀ k, ∃ i, ‖V i k‖ = 1 := by
+    intro k
+    have hs := squared_column_sum hV k
+    have hnn : ∀ i ∈ (univ : Finset (Fin N)), 0 ≤ ‖V i k‖ ^ 2 - ‖V i k‖ ^ 4 := by
+      intro i hi
+      have hle := single_le_sum (f := fun j => ‖V j k‖ ^ 2)
+        (fun j _ => sq_nonneg _) hi
+      rw [hs] at hle
+      nlinarith [sq_nonneg ‖V i k‖]
+    have hzero : ∑ i, (‖V i k‖ ^ 2 - ‖V i k‖ ^ 4) = 0 := by
+      rw [sum_sub_distrib, hs, ← invQ, hq k, sub_self]
+    by_contra h
+    have hvanish : ∑ i, ‖V i k‖ ^ 2 = 0 := by
+      refine sum_eq_zero fun i hi => ?_
+      have hm := (sum_eq_zero_iff_of_nonneg hnn).mp hzero i hi
+      have hfac : ‖V i k‖ ^ 2 * (1 - ‖V i k‖ ^ 2) = 0 := by linarith
+      rcases mul_eq_zero.mp hfac with h0 | h1
+      · exact h0
+      · exact False.elim (h ⟨i, by nlinarith [norm_nonneg (V i k)]⟩)
+    linarith
+  choose σ hσ using he
+  have hi : Function.Injective σ := by
+    intro j k hjk
+    by_contra hne
+    have hu : IsUnitaryMatrix N Vᴴ := by
+      unfold IsUnitaryMatrix
+      rw [Matrix.conjTranspose_conjTranspose]
+      exact ⟨hV.2, hV.1⟩
+    have hs := squared_column_sum hu (σ k)
+    simp only [Matrix.conjTranspose_apply, norm_star] at hs
+    have h0 := unit_support (fun i => V (σ k) i) hs k (hσ k) j hne
+    have h1 := hσ j
+    rw [hjk, h0, norm_zero] at h1
+    norm_num at h1
+  refine ⟨Equiv.ofBijective σ (Finite.injective_iff_bijective.mp hi), fun k => ?_⟩
+  exact ⟨hσ k, unit_support (fun i => V i k) (squared_column_sum hV k) (σ k) (hσ k)⟩
+
+/-- Equality characterization for the algebraic functional under strict moment gaps.
+No sample-space variance identity is used. -/
+theorem pacf_eq_iff_phasePermutation {N : ℕ} (mu4 mu6 mu8 gamma4Sq : ℝ)
+    (hmu4 : 1 ≤ mu4) (hg_nn : 0 ≤ gamma4Sq) (hg_le : gamma4Sq ≤ mu4 ^ 2)
+    (hcs6 : (mu4 - 2) ^ 2 ≤ mu6 - 4 * mu4 + 4)
+    (hf0 : 0 < 16 * (mu4 - 1) - (mu8 - mu4 ^ 2))
+    (hf1 : 0 < 8 * (mu6 - mu4) - 2 * (mu8 - mu4 ^ 2))
+    (V : Matrix (Fin N) (Fin N) ℂ) (hV : IsUnitaryMatrix N V) :
+    pacfVarTotal N mu4 mu6 mu8 gamma4Sq V =
+      pacfVarTotal N mu4 mu6 mu8 gamma4Sq 1 ↔ IsPhasePermutation N V := by
+  have hm := L3_1_pacf_hoeffding_global_optimality N mu4 mu6 mu8 gamma4Sq
+    hmu4 hg_nn hg_le hcs6
+  constructor
+  · intro h
+    have hb := hm.2.2.2 hf0.le hf1.le V hV
+    have hle := hb.2
+    rw [h, sub_self] at hle
+    have he := (mul_eq_zero.mp (le_antisymm hle hb.1)).resolve_left
+      (ne_of_gt (lt_min hf0 hf1))
+    have hz : ∑ k, (1 - invQ N V k) = 0 := by
+      rw [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+      exact he
+    have hn : ∀ k ∈ (univ : Finset (Fin N)), 0 ≤ 1 - invQ N V k :=
+      fun k _ => sub_nonneg.mpr (hm.2.2.1 V hV k).2
+    exact phasePermutation_of_Q hV (fun k =>
+      (sub_eq_zero.mp ((sum_eq_zero_iff_of_nonneg hn).mp hz k (mem_univ k))).symm)
+  · rintro ⟨σ, hσ⟩
+    rw [hm.2.1]
+    apply pacf_on_disjoint_columns
+    · intro k
+      unfold invQ
+      rw [sum_eq_single (σ k)]
+      · simp [(hσ k).1]
+      · intro i _ hi
+        simp [(hσ k).2 i hi]
+      · simp
+    · intro i k l hkl
+      by_cases h : i = σ k
+      · exact Or.inr ((hσ l).2 i (h ▸ σ.injective.ne hkl))
+      · exact Or.inl ((hσ k).2 i h)
+
+/-- Square QAM, all dimensions including N = 2, 3, 4, 5. The optimizer
+is unique up to column phases and permutations in the V coordinates. -/
+theorem qam_pacf_minimizers (L N : ℕ) (hL : 3 ≤ L)
+    (V : Matrix (Fin N) (Fin N) ℂ) (hV : IsUnitaryMatrix N V) :
+    let M := (L : ℝ) ^ 2
+    let F := pacfVarTotal N (mu4QAM M) (mu6QAM M) (mu8QAM M) (gamma4QAM M ^ 2)
+    F 1 ≤ F V ∧ (F V = F 1 ↔ IsPhasePermutation N V) := by
+  have hm := L3_2_pacf_constellations_witness_and_counterexample.1 L N hL
+  have ha := qam_admissible L hL
+  exact ⟨hm.2.2 V hV, pacf_eq_iff_phasePermutation _ _ _ _ ha.1 (sq_nonneg _)
+    ha.2.1 ha.2.2 hm.1 hm.2.1 V hV⟩
+
 end OFDMISAC.Paper3
 
 #print axioms OFDMISAC.Paper3.L3_1_pacf_hoeffding_global_optimality
@@ -1075,3 +1186,5 @@ end OFDMISAC.Paper3
 #print axioms OFDMISAC.Paper3.L3_4_aacf_phase_ramp_law_and_gaussian_collapse
 #print axioms OFDMISAC.Paper3.L3_5_aacf_global_elimination_deduction_chain
 #print axioms OFDMISAC.Paper3.TS3_ofdm_visml_complete_resolution
+#print axioms OFDMISAC.Paper3.pacf_eq_iff_phasePermutation
+#print axioms OFDMISAC.Paper3.qam_pacf_minimizers

@@ -14,7 +14,8 @@ import Mathlib.Tactic.NormNum
 /-!
 # CP-OFDM ranging: Fisher information and CRB inequalities
 
-Companion to the ranging manuscript and the existing CRB certificates.
+**Scope.** These are companion results, not a proof of the entire manuscript.
+They refer to the ranging manuscript and the existing CRB certificates.
 The finite example is separate from the large-N estimate. The latter assumes
 the stated ordering, dispersion and tail bounds. See TS2 for the full hypotheses.
 -/
@@ -189,20 +190,15 @@ theorem L2_1_multi_subcarrier_fim_schur_crb (N : ℕ) (sigmaSq tau1 ba bb : ℝ)
   · field_simp [hsig0, hW0, hden8]
     ring
 
-/-! ## 2. Two-Ring QPSK Moments ($N \ge 5$), `G_0` Antipodal Barrier & Finite-$N$ Refutation (`L2_2`) -/
+/-! ## 2. Two-ring QPSK moments and finite-N coefficient inequalities (L2_2) -/
 
 /-- Exact kurtosis $\kappa(\varepsilon) = \frac{2(1+\varepsilon^4)}{(1+\varepsilon^2)^2}$ of 8-point two-ring QPSK $\mathcal{S}_\varepsilon$. -/
 noncomputable def twoRingKurtosis (eps : ℝ) : ℝ :=
   2 * (1 + eps ^ 4) / (1 + eps ^ 2) ^ 2
 
-/-- Complete verification of Theorem R1a's constellation & separation backbone:
-1. Over the 8-point two-ring QPSK constellation $\mathcal{S}_\varepsilon = c_\varepsilon\{\pm\varepsilon,\pm i\varepsilon,\pm 1,\pm i\}$,
-   exact 8-point average power equals $1$, kurtosis satisfies $\kappa(\varepsilon) < 2$, and non-circular
-   fourth moment satisfies $\mathbb{E}[s^4] = -\kappa(\varepsilon) < 0$;
-2. Under the $\pi/4$-shifted $2\times 2$ unitary block $\mathbf{G}_0$, unit-ring QPSK pairs satisfy the
-   antipodal-cancellation barrier $\frac{1}{2}(2 \pm \sqrt{2}) \ge \frac{2 - \sqrt{2}}{2} > 0$ (never collapsing to $0$);
-3. For both $N = 4$ and EVERY $N \ge 5$, the block-waveform asymptotic CRB coefficient is strictly smaller
-   than CP-OFDM's coefficient ($C_{\mathrm{blk}}(N) < C_{\mathrm{OFDM}}(N)$). -/
+/-- Power and kurtosis identities, a positive separation constant, and coefficient
+comparisons at N = 4 and N ≥ 5. The negative fourth powers correspond to phases
+rotated by π/4. This statement uses scalars and does not construct the random vector. -/
 theorem L2_2_two_ring_qpsk_finite_N_refutation (eps : ℝ) (heps0 : 0 < eps) (N : ℕ) (hN : 5 ≤ N) :
     let cSq := 2 / (1 + eps ^ 2)
     ((4 * (cSq * eps ^ 2) + 4 * (cSq * 1)) / 8 = 1) ∧
@@ -272,7 +268,7 @@ theorem L2_2_two_ring_qpsk_finite_N_refutation (eps : ℝ) (heps0 : 0 < eps) (N 
     linarith
   exact ⟨hpow1, ⟨hkurt_eq, hkurt_lt⟩, hpseudo4, hanti, hN4_gap, hN5_gap⟩
 
-/-! ## 3. Unified 256-State $N = 5$ QPSK Hard-Threshold Truncation Paradox (`L2_3`) -/
+/-! ## 3. State counts and the N = 5 truncation ratio (L2_3) -/
 
 def qpskRe : Fin 4 → ℤ
   | 0 => 1 | 1 => 0 | 2 => -1 | 3 => 0
@@ -328,8 +324,9 @@ noncomputable def unifProfile : ℕ → ℝ := fun _ => 1
 
 noncomputable def freqGrid5 : ℕ → ℝ := fun n => (n : ℝ) / 5
 
-/-- Kernel-verified 256-state partition (`64 / 32 / 160`) connected directly to `crbDenomD 5`,
-proving $\mathbb{E}[f \mid \Omega_5] / f(\bar{\mathbf{J}}) = 214 / 221 < 1$ and `colNormGtOneCert` soundness via `3 < π < 16/5`. -/
+/-- Exact counts (64, 32, 160) on the encoded 256 states, the ratio 214/221 for
+the two specified profiles, and soundness of the column-norm test. The identification
+with the original conditioning event is a separate proof obligation. -/
 theorem L2_3_qpsk_N5_truncation_paradox :
     (sumQPSK4 (fun _ => 1) = 256) ∧
     (sumQPSK4 (fun st => if isUnperturbed st then 1 else 0) = 64) ∧
@@ -514,14 +511,9 @@ theorem L2_4_birkhoff_tail_majorization (N : ℕ) (B : ℕ → ℕ → ℝ) (f :
       exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
     linarith
 
-/-- All-$N$ Birkhoff–Rearrangement Mean-Frequency & Lipschitz Operator-Commutator Bounds
-(`Lemmas F6_L1 & F6_L2` of Section 4.2):
-Whenever `B` is doubly stochastic, `f` is sorted (`f_0 ≤ … ≤ f_{N-1}`), and rows are permuted so mean frequencies
-`μ_k = (Bf)_k` are sorted (`μ_0 ≤ … ≤ μ_{N-1}`):
-1. `sRmsDispersion N B f = ∑ f_n^2 - ∑ μ_k^2`;
-2. `∑_{k < N} (μ_k - f_k)^2 ≤ sRmsDispersion N B f` (`Lemma F6_L1`);
-3. For every $L_1$-Lipschitz function `c : ℝ → ℝ` (`|c x - c y| ≤ L1 * |x - y|`, `0 ≤ L1`),
-   `∑_{k < N} ∑_{n < N} B_{k,n} (c(f_n) - c(f_k))^2 ≤ 2 * L1^2 * sRmsDispersion N B f` (`Lemma F6_L2`). -/
+/-- Dispersion, mean-frequency coupling, and a squared Lipschitz difference bound
+for doubly stochastic B under the two order assumptions. The full C^2 pairing
+in Lemma F6_L2 also requires cancellation against a test function. -/
 theorem L2_5_birkhoff_rearrangement_and_commutator (N : ℕ) (B : ℕ → ℕ → ℝ) (f : ℕ → ℝ)
     (hDS : IsDoublyStochastic N B)
     (hf_mono : ∀ i j, i ≤ j → j < N → f i ≤ f j)
@@ -760,6 +752,90 @@ theorem TS2_ranging_crb_complete_dichotomy
   rw [div_self hD0_ne] at hratio
   exact hratio
 
+/-- For distinct frequencies the zero set of the dispersion consists precisely
+of permutation matrices. Only entries in the N by N block are constrained. -/
+theorem dispersion_zero_iff_permutation {N : ℕ} (B : ℕ → ℕ → ℝ) (f : ℕ → ℝ)
+    (hDS : IsDoublyStochastic N B) (hf : ∀ i < N, ∀ j < N, f i = f j → i = j) :
+    sRmsDispersion N B f = 0 ↔
+      ∃ σ : Equiv.Perm (Fin N), ∀ k n : Fin N, B k n = if n = σ k then 1 else 0 := by
+  classical
+  have hrow (k : Fin N) : ∑ n : Fin N, B k n = 1 := by
+    rw [Fin.sum_univ_eq_sum_range (B k) N]
+    exact hDS.2.1 k k.isLt
+  constructor
+  · intro hz
+    have hn (k : ℕ) (hk : k ∈ range N) (n : ℕ) (hn : n ∈ range N) :
+        0 ≤ B k n * (f n - meanFreq N B f k) ^ 2 :=
+      mul_nonneg (hDS.1 k (mem_range.mp hk) n (mem_range.mp hn)) (sq_nonneg _)
+    have hs : ∀ k n : Fin N, B k n ≠ 0 → f n = meanFreq N B f k := by
+      intro k n hne
+      have hk := mem_range.mpr k.isLt
+      have h0 := (sum_eq_zero_iff_of_nonneg (fun a ha => sum_nonneg (hn a ha))).mp hz k hk
+      have h1 := (sum_eq_zero_iff_of_nonneg (hn k hk)).mp h0 n (mem_range.mpr n.isLt)
+      exact sub_eq_zero.mp (sq_eq_zero_iff.mp ((mul_eq_zero.mp h1).resolve_left hne))
+    have hex : ∀ k : Fin N, ∃ n : Fin N, B k n ≠ 0 := by
+      intro k
+      by_contra! h
+      have hh := hrow k
+      simp [h] at hh
+    choose σ hσ using hex
+    have hoff : ∀ k n : Fin N, n ≠ σ k → B k n = 0 := by
+      intro k n hne
+      by_contra h
+      exact hne (Fin.ext (hf n n.isLt (σ k) (σ k).isLt
+        ((hs k n h).trans (hs k (σ k) (hσ k)).symm)))
+    have hval : ∀ k : Fin N, B k (σ k) = 1 := by
+      intro k
+      have h := hrow k
+      rwa [sum_eq_single_of_mem (σ k) (mem_univ _) (fun n _ hn => hoff k n hn)] at h
+    have surj : Function.Surjective σ := by
+      intro n
+      by_contra! h
+      have hh : ∑ k : Fin N, B k n = 1 := by
+        rw [Fin.sum_univ_eq_sum_range (fun k => B k n) N]
+        exact hDS.2.2 n n.isLt
+      rw [sum_eq_zero (fun k _ => hoff k n (Ne.symm (h k)))] at hh
+      norm_num at hh
+    refine ⟨Equiv.ofBijective σ (Finite.surjective_iff_bijective.mp surj), ?_⟩
+    intro k n
+    change B k n = if n = σ k then 1 else 0
+    split
+    · subst n
+      exact hval _
+    · exact hoff _ _ (by assumption)
+  · rintro ⟨σ, hσ⟩
+    unfold sRmsDispersion
+    rw [← Fin.sum_univ_eq_sum_range (fun k => ∑ n ∈ range N, B k n *
+      (f n - meanFreq N B f k) ^ 2) N]
+    refine sum_eq_zero fun k _ => ?_
+    have hmean : meanFreq N B f k = f (σ k) := by
+      unfold meanFreq
+      rw [← Fin.sum_univ_eq_sum_range (fun n => B k n * f n) N]
+      simp [hσ]
+    rw [← Fin.sum_univ_eq_sum_range (fun n => B k n * (f n - meanFreq N B f k) ^ 2) N]
+    simp [hσ, hmean]
+
+/-- A concrete strictly positive-margin input to the conditional scalar estimates in TS2.
+The completely mixed matrix has dispersion 10, whereas the threshold is 5. -/
+theorem ts2_mixed_witness :
+    let B := fun _ _ : ℕ => (1 : ℝ) / 5
+    let f := fun n : ℕ => (n : ℝ)
+    IsDoublyStochastic 5 B ∧
+    (∀ i j, i ≤ j → j < 5 → f i ≤ f j) ∧
+    (∀ i j, i ≤ j → j < 5 → meanFreq 5 B f i ≤ meanFreq 5 B f j) ∧
+    sRmsDispersion 5 B f = 10 ∧
+    4 * (1 : ℝ) / (4 * (2 - 1)) ≤ 5 ∧ 8 * (1 : ℝ) / (4 * (2 - 1)) ≤ 2 ∧
+    2 * (5 : ℝ) ^ 2 * (1 / 10) < sRmsDispersion 5 B f := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold IsDoublyStochastic
+    norm_num
+  · intro i j h _
+    exact_mod_cast h
+  · intro i j _ _
+    exact le_rfl
+  all_goals norm_num [sRmsDispersion, meanFreq, sum_range_succ]
+
 end OFDMISAC.Paper2
 
 #print axioms OFDMISAC.Paper2.L2_1_multi_subcarrier_fim_schur_crb
@@ -768,3 +844,5 @@ end OFDMISAC.Paper2
 #print axioms OFDMISAC.Paper2.L2_4_birkhoff_tail_majorization
 #print axioms OFDMISAC.Paper2.L2_5_birkhoff_rearrangement_and_commutator
 #print axioms OFDMISAC.Paper2.TS2_ranging_crb_complete_dichotomy
+#print axioms OFDMISAC.Paper2.dispersion_zero_iff_permutation
+#print axioms OFDMISAC.Paper2.ts2_mixed_witness
