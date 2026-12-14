@@ -653,17 +653,21 @@ lemma step2_per_lag_EO_split (N k : ℕ) (hN : 2 ≤ N) (hk : 1 ≤ k) (hkN : k 
 noncomputable def PNL (N L : ℕ) (x : ℕ → ℝ) : ℝ :=
   ∑ k ∈ Icc 1 L, PLag N k x
 
-theorem prefix_rigidity (N L : ℕ) (hN : 2 ≤ N) (_hL1 : 1 ≤ L) (hLN : L < N) (x : ℕ → ℝ) :
-    0 ≤ PNL N L x ∧
-    (PNL N L x = 0 → ∀ k ∈ Icc 1 L, prefP N (fun m => x m ^ 2) k = 0) := by
+/-- Exact even/odd prefix decomposition, multiplied by N. -/
+theorem prefix_sos (N L : ℕ) (hN : 2 ≤ N) (hLN : L < N) (x : ℕ → ℝ) :
+    let y := fun m => x m ^ 2
+    let O := oddO N y
+    (N : ℝ) * PNL N L x =
+      (N : ℝ) * (∑ k ∈ Icc 1 L, QQuadLag N k x) +
+      (∑ k ∈ Icc 1 L,
+        (2 * ∑ r ∈ Ico 1 (N - k), (evenE N y (r + k) - evenE N y r) ^ 2 +
+          2 * ((k : ℝ) + 1) * evenE N y k ^ 2)) +
+      (2 * (∑ k ∈ Icc 1 L, ∑ r ∈ (Ico 1 (N - k)).filter (fun r => L < r + k), (O (r + k) - O r) ^ 2) +
+        2 * (∑ k ∈ Icc 1 L, O k) ^ 2 +
+        2 * ∑ k ∈ Icc 1 L, ((L : ℝ) - (k : ℝ) + 1) * O k ^ 2) := by
+  dsimp only
   set y : ℕ → ℝ := fun m => x m ^ 2
   set O : ℕ → ℝ := oddO N y
-  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
-  have hQ_nonneg : 0 ≤ (N : ℝ) * ∑ k ∈ Icc 1 L, QQuadLag N k x := by
-    apply mul_nonneg hNpos.le
-    refine Finset.sum_nonneg fun k hk => ?_
-    have hk' := mem_Icc.mp hk
-    exact QQuadLag_nonneg N k hk'.1 (by omega) x
   have hdecomp :
       (N : ℝ) * PNL N L x =
       (N : ℝ) * (∑ k ∈ Icc 1 L, QQuadLag N k x) +
@@ -694,14 +698,6 @@ theorem prefix_rigidity (N L : ℕ) (hN : 2 ≤ N) (_hL1 : 1 ≤ L) (hLN : L < N
       exact step2_per_lag_EO_split N k hN hk'.1 (by omega) x
     rw [hEO]
     ring
-  have hEven_nonneg :
-      0 ≤ ∑ k ∈ Icc 1 L,
-        (2 * ∑ r ∈ Ico 1 (N - k), (evenE N y (r + k) - evenE N y r) ^ 2 +
-          2 * ((k : ℝ) + 1) * evenE N y k ^ 2) := by
-    refine Finset.sum_nonneg fun k _ => ?_
-    have h1 : 0 ≤ ∑ r ∈ Ico 1 (N - k), (evenE N y (r + k) - evenE N y r) ^ 2 :=
-      Finset.sum_nonneg fun _ _ => sq_nonneg _
-    positivity
   have hOdd_eq :
       ∑ k ∈ Icc 1 L,
         (2 * ∑ r ∈ Ico 1 (N - k), (O (r + k) - O r) ^ 2 +
@@ -766,51 +762,86 @@ theorem prefix_rigidity (N L : ℕ) (hN : 2 ≤ N) (_hL1 : 1 ≤ L) (hLN : L < N
       refine Finset.sum_congr rfl fun _ _ => by ring
     rw [h8, htri, h2k, hLk]
     linarith
-  have hOdd_nonneg :
-      0 ≤ ∑ k ∈ Icc 1 L,
-        (2 * ∑ r ∈ Ico 1 (N - k), (O (r + k) - O r) ^ 2 +
-          8 * O k * (∑ m ∈ Icc 1 k, O m) -
-          2 * ((k : ℝ) + 1) * O k ^ 2) := by
-    rw [hOdd_eq]
-    have h1 : 0 ≤ ∑ k ∈ Icc 1 L,
-        ∑ r ∈ (Ico 1 (N - k)).filter (fun r => L < r + k), (O (r + k) - O r) ^ 2 :=
-      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
-    have h2 : 0 ≤ ∑ k ∈ Icc 1 L, ((L : ℝ) - (k : ℝ) + 1) * O k ^ 2 := by
-      refine Finset.sum_nonneg fun k hk => ?_
-      have hkL : (k : ℝ) ≤ (L : ℝ) := by exact_mod_cast (mem_Icc.mp hk).2
-      exact mul_nonneg (by linarith) (sq_nonneg _)
-    positivity
-  constructor
-  · apply nonneg_of_mul_nonneg_right _ hNpos
-    rw [hdecomp]
-    linarith
-  intro hz k hk
-  rw [hz, mul_zero] at hdecomp
-  have hkL : (k : ℝ) ≤ (L : ℝ) := by exact_mod_cast (mem_Icc.mp hk).2
-  have hev := (Finset.sum_eq_zero_iff_of_nonneg
-    (fun j (_ : j ∈ Icc 1 L) => show 0 ≤
-      2 * (∑ r ∈ Ico 1 (N - j), (evenE N y (r + j) - evenE N y r) ^ 2) +
-      2 * ((j : ℝ) + 1) * evenE N y j ^ 2 from by positivity)).mp (by linarith) k hk
-  have he : evenE N y k = 0 := by
-    have h := Finset.sum_nonneg (s := Ico 1 (N - k))
-      (fun r _ => sq_nonneg (evenE N y (r + k) - evenE N y r))
-    by_contra hn
-    have hh : 0 < 2 * ((k : ℝ) + 1) * evenE N y k ^ 2 := by positivity
-    linarith
-  rw [hOdd_eq] at hdecomp
-  have hout : 0 ≤ ∑ j ∈ Icc 1 L,
+  rw [hdecomp, hOdd_eq]
+
+/-- At equality every centered power prefix vanishes, including those beyond L. -/
+theorem prefix_all_zero (N L : ℕ) (hN : 2 ≤ N) (hL : 1 ≤ L) (hLN : L < N) (x : ℕ → ℝ) :
+    0 ≤ PNL N L x ∧
+    (PNL N L x = 0 → ∀ k ≤ N, prefP N (fun m => x m ^ 2) k = 0) := by
+  set y : ℕ → ℝ := fun m => x m ^ 2
+  set O : ℕ → ℝ := oddO N y
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
+  have hQ_nonneg : 0 ≤ (N : ℝ) * ∑ k ∈ Icc 1 L, QQuadLag N k x := by
+    apply mul_nonneg hNpos.le
+    refine Finset.sum_nonneg fun k hk => ?_
+    have hk' := mem_Icc.mp hk
+    exact QQuadLag_nonneg N k hk'.1 (by omega) x
+  have hdecomp := prefix_sos N L hN hLN x
+  dsimp only at hdecomp
+  let E := evenE N y
+  have epos (k : ℕ) (_ : k ∈ Icc 1 L) :
+      0 ≤ 2 * (∑ r ∈ Ico 1 (N - k), (E (r + k) - E r) ^ 2) +
+        2 * ((k : ℝ) + 1) * E k ^ 2 := by positivity
+  have out (j : ℕ) (_ : j ∈ Icc 1 L) : 0 ≤
       ∑ r ∈ (Ico 1 (N - j)).filter (fun r => L < r + j), (O (r + j) - O r) ^ 2 := by
     positivity
   have hn (j : ℕ) (hj : j ∈ Icc 1 L) : 0 ≤ ((L : ℝ) - (j : ℝ) + 1) * O j ^ 2 := by
     have hjL : (j : ℝ) ≤ (L : ℝ) := by exact_mod_cast (mem_Icc.mp hj).2
     exact mul_nonneg (by linarith) (sq_nonneg _)
-  have hzO := (Finset.sum_eq_zero_iff_of_nonneg hn).mp
-    (by linarith [Finset.sum_nonneg hn, sq_nonneg (∑ j ∈ Icc 1 L, O j)]) k hk
-  have ho : O k = 0 := by
-    have ht : 0 < (L : ℝ) - k + 1 := by linarith
-    exact sq_eq_zero_iff.mp ((mul_eq_zero.mp hzO).resolve_left ht.ne')
+  have he := sum_nonneg epos
+  have hout := sum_nonneg out
+  have ho := sum_nonneg hn
+  have hs := sq_nonneg (∑ j ∈ Icc 1 L, O j)
+  constructor
+  · apply nonneg_of_mul_nonneg_right _ hNpos
+    linarith
+  intro hz
+  rw [hz, mul_zero] at hdecomp
+  have hev := (sum_eq_zero_iff_of_nonneg epos).mp (by linarith)
+  have hzO := (sum_eq_zero_iff_of_nonneg hn).mp (by linarith)
+  have hzOut := (sum_eq_zero_iff_of_nonneg out).mp (by linarith)
+  have hone : 1 ∈ Icc 1 L := mem_Icc.mpr ⟨le_rfl,hL⟩
+  have hfirst := hev 1 hone
+  have dE (r : ℕ) (_ : r ∈ Ico 1 (N-1)) : 0 ≤ (E (r+1) - E r)^2 := sq_nonneg _
+  have hE1 : E 1 = 0 := by
+    norm_num at hfirst
+    nlinarith [sum_nonneg dE]
+  have step := (sum_eq_zero_iff_of_nonneg dE).mp (by
+    rw [hE1] at hfirst
+    norm_num at hfirst
+    linarith)
+  have hevery (k : ℕ) (ha : 1 ≤ k) (hb : k < N) : E k = 0 ∧ O k = 0 := by
+    induction k with
+    | zero => omega
+    | succ k ih =>
+      constructor
+      · by_cases hk : k = 0
+        · subst k; exact hE1
+        have hp := sub_eq_zero.mp (sq_eq_zero_iff.mp (step k (mem_Ico.mpr (by omega))))
+        exact hp.trans (ih (by omega) (by omega)).1
+      · by_cases hk : k+1 ≤ L
+        · have hle : ((k+1 : ℕ) : ℝ) ≤ L := by exact_mod_cast hk
+          have hpos : 0 < (L : ℝ) - ((k+1 : ℕ) : ℝ) + 1 := by linarith
+          exact sq_eq_zero_iff.mp ((mul_eq_zero.mp (hzO _ (mem_Icc.mpr ⟨ha,hk⟩))).resolve_left hpos.ne')
+        have hmem : k ∈ (Ico 1 (N-1)).filter (fun r => L < r+1) :=
+          mem_filter.mpr ⟨mem_Ico.mpr (by omega),by omega⟩
+        have ht := (sum_eq_zero_iff_of_nonneg (fun r _ => sq_nonneg (O (r+1) - O r))).mp
+          (hzOut 1 hone) k hmem
+        exact (sub_eq_zero.mp (sq_eq_zero_iff.mp ht)).trans (ih (by omega) (by omega)).2
+  intro k hk
+  by_cases h : k = 0
+  · rw [h, prefP_zero]
+  by_cases h' : k = N
+  · rw [h', prefP_self _ (by omega)]
+  obtain ⟨he',ho'⟩ := hevery k (by omega) (by omega)
   rw [prefP_eq_add_EO]
-  exact (congrArg₂ (· + ·) he ho).trans (zero_add _)
+  exact (congrArg₂ (· + ·) he' ho').trans (zero_add _)
+
+theorem prefix_rigidity (N L : ℕ) (hN : 2 ≤ N) (_hL1 : 1 ≤ L) (hLN : L < N) (x : ℕ → ℝ) :
+    0 ≤ PNL N L x ∧
+    (PNL N L x = 0 → ∀ k ∈ Icc 1 L, prefP N (fun m => x m ^ 2) k = 0) := by
+  obtain ⟨hp,he⟩ := prefix_all_zero N L hN _hL1 hLN x
+  exact ⟨hp,fun h k hk => he h k (le_trans (mem_Icc.mp hk).2 hLN.le)⟩
 
 theorem P_NL_nonneg (N L : ℕ) (hN : 2 ≤ N) (_hL1 : 1 ≤ L) (hLN : L < N) (x : ℕ → ℝ) :
     0 ≤ PNL N L x := by
@@ -1555,7 +1586,7 @@ noncomputable def lagEnergy (N : ℕ) (U : Matrix (Fin N) (Fin N) ℂ) (K : ℕ 
     2 * K t * ‖aperiodicACF N (matEntry N U j) t‖ ^ 2)
 
 /-- The IDFT attains the weighted-lag bound for every admissible kernel.
-The reduction from the random ambiguity function remains in the manuscript. -/
+The ambiguity interpretation is developed in the companion modules. -/
 theorem idft_maximizes_lagEnergy (N : ℕ) (hN : 2 ≤ N)
     (K : ℕ → ℝ) (hKN : K N = 0)
     (hmono : ∀ L, 1 ≤ L → L < N → K (L + 1) ≤ K L) :
@@ -1596,3 +1627,6 @@ end OFDMISAC.Paper1
 #print axioms OFDMISAC.Paper1.L1_6_householder_G1_beats_ofdm_all_N
 #print axioms OFDMISAC.Paper1.TS1_cp_free_ofdm_eisl_complete_resolution
 #print axioms OFDMISAC.Paper1.idft_maximizes_lagEnergy
+
+#print axioms OFDMISAC.Paper1.prefix_sos
+#print axioms OFDMISAC.Paper1.prefix_all_zero

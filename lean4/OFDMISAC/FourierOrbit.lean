@@ -97,10 +97,11 @@ private lemma entry (i j : Fin N) :
   congr 2
   ring
 
-theorem extremizer_orbit (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
+theorem orbit_of_columns (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
     (hU : IsUnitaryMatrix N U)
-    (heq : fourth N U = (2 * (N : ℝ)^2 + 1) / (6 * (N : ℝ))) : Orbit U := by
-  choose a q ha hq hu using geometric_columns hN U hU heq
+    (hg : ∀ j : Fin N, ∃ a q : ℂ, ‖a‖ = 1 / Real.sqrt N ∧ ‖q‖ = 1 ∧
+      ∀ i : Fin N, U i j = a * q ^ i.val) : Orbit U := by
+  choose a q ha hq hu using hg
   let b : Fin N := ⟨0,by omega⟩
   have hd := distinct_slopes hN hU a q ha hq hu
   have h1 : q b * conj (q b) = 1 := by
@@ -132,6 +133,11 @@ theorem extremizer_orbit (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
   · rw [hu, hphase, hb, entry, mul_pow]
     change a j * _ = _ * ((c : ℂ) * root N (k j) ^ i.val) * (a j / (c : ℂ))
     field_simp
+
+theorem extremizer_orbit (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
+    (hU : IsUnitaryMatrix N U)
+    (heq : fourth N U = (2 * (N : ℝ)^2 + 1) / (6 * (N : ℝ))) : Orbit U := by
+  exact orbit_of_columns hN U hU (geometric_columns hN U hU heq)
 
 private lemma unit_mul {z : ℂ} (h : ‖z‖ = 1) : z * conj z = 1 := by
   rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, h]
@@ -166,8 +172,10 @@ theorem orbit_unitary (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
         · rw [mul_zero]
   exact ⟨left, mul_eq_one_comm.mp left⟩
 
-theorem orbit_attains (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
-    (ho : Orbit U) : fourth N U = (2 * (N : ℝ)^2 + 1) / (6 * (N : ℝ)) := by
+theorem orbit_lags (U : Matrix (Fin N) (Fin N) ℂ) (ho : Orbit U) :
+    ∃ p : Equiv.Perm (Fin N), ∀ (j : Fin N) (t : ℕ),
+      ‖aperiodicACF N (matEntry N U j.val) t‖ =
+        ‖aperiodicACF N (matEntry N (idftMatrix N) (p j).val) t‖ := by
   obtain ⟨θ,p,φ,_,hφ,hu⟩ := ho
   let w := Complex.exp ((θ : ℂ) * Complex.I)
   have hw : ‖w‖ = 1 := Complex.norm_exp_ofReal_mul_I _
@@ -188,6 +196,11 @@ theorem orbit_attains (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
             (w ^ t * (idftMatrix N ⟨s+t,hst⟩ (p j) * conj (idftMatrix N ⟨s,hsN⟩ (p j)))) := by ring
         _ = _ := by rw [he, unit_mul (hφ j), one_mul, one_mul]
     rw [ht, norm_mul, norm_pow, hw, one_pow, one_mul]
+  exact ⟨p,lag⟩
+
+theorem orbit_attains (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
+    (ho : Orbit U) : fourth N U = (2 * (N : ℝ)^2 + 1) / (6 * (N : ℝ)) := by
+  obtain ⟨p,lag⟩ := orbit_lags U ho
   rw [fourth, ← (truncated_dft_maximum hN).2.1, fourth]
   refine Eq.trans (sum_congr rfl (g := fun j => ∑ k, ‖(truncated N * idftMatrix N) k (p j)‖ ^ 4)
     fun j _ => ?_) (Equiv.sum_comp p (fun j => ∑ k, ‖(truncated N * idftMatrix N) k j‖ ^ 4))

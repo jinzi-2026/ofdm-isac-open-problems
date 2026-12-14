@@ -21,35 +21,29 @@ private lemma tight {ι : Type} {s : Finset ι} {a b : ι → ℝ}
     (by rw [sum_sub_distrib, e, sub_self])
   exact fun i hi => (sub_eq_zero.mp (ht i hi)).symm
 
-private def lagSum (N : ℕ) (u : ℕ → ℂ) :=
-  ∑ k ∈ Icc 1 (N-1), 2 * ‖aperiodicACF N u k‖ ^ 2
+private def lagSum (N L : ℕ) (u : ℕ → ℂ) :=
+  ∑ k ∈ Icc 1 L, 2 * ‖aperiodicACF N u k‖ ^ 2
 
-private def weightedPower (N : ℕ) (u : ℕ → ℂ) :=
-  ∑ k ∈ Icc 1 (N-1), ∑ m ∈ range N, dLag N k m * ‖u m‖ ^ 2
+private def weightedPower (N L : ℕ) (u : ℕ → ℂ) :=
+  ∑ k ∈ Icc 1 L, ∑ m ∈ range N, dLag N k m * ‖u m‖ ^ 2
 
-private lemma column_bound (hN : 2 ≤ N) (u : ℕ → ℂ)
+private lemma column_bound {L : ℕ} (hN : 2 ≤ N) (hL1 : 1 ≤ L) (hL : L < N) (u : ℕ → ℂ)
     (hcol : ∑ n ∈ range N, ‖u n‖ ^ 2 = 1) :
-    lagSum N u ≤ weightedPower N u ∧ (lagSum N u = weightedPower N u →
+    lagSum N L u ≤ weightedPower N L u ∧ (lagSum N L u = weightedPower N L u →
     (∀ n < N, ‖u n‖ ^ 2 = 1 / (N : ℝ)) ∧
     ‖aperiodicACF N u 1‖ = ∑ s ∈ range (N-1), ‖u (s+1)‖ * ‖u s‖) := by
   let g := fun t => ∑ s ∈ range (N-t), ‖u (s+t)‖ * ‖u s‖
-  have hle (t : ℕ) (_ : t ∈ Icc 1 (N-1)) :
+  have hle (t : ℕ) (_ : t ∈ Icc 1 L) :
       2 * ‖aperiodicACF N u t‖ ^ 2 ≤ 2 * g t ^ 2 := by
     have ht : ‖aperiodicACF N u t‖ ≤ g t := norm_aperiodicACF_le N u t
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) ht 2) (by norm_num)
-  obtain ⟨hp,hr⟩ := prefix_rigidity N (N-1) hN (by omega) (by omega) (fun m => ‖u m‖)
-  have e : PNL N (N-1) (fun m => ‖u m‖) =
-      weightedPower N u - ∑ t ∈ Icc 1 (N-1), 2 * g t ^ 2 := by
+  obtain ⟨hp,hr⟩ := prefix_all_zero N L hN hL1 hL (fun m => ‖u m‖)
+  have e : PNL N L (fun m => ‖u m‖) =
+      weightedPower N L u - ∑ t ∈ Icc 1 L, 2 * g t ^ 2 := by
     simp only [PNL, PLag, hcol, mul_one, sum_sub_distrib, weightedPower, g]
-  have he : lagSum N u ≤ ∑ t ∈ Icc 1 (N-1), 2 * g t ^ 2 := sum_le_sum hle
+  have he : lagSum N L u ≤ ∑ t ∈ Icc 1 L, 2 * g t ^ 2 := sum_le_sum hle
   refine ⟨by linarith, fun hz => ?_⟩
-  have h0 := hr (by linarith)
-  have pre (k : ℕ) (hk : k ≤ N) : prefP N (fun m => ‖u m‖ ^ 2) k = 0 := by
-    by_cases h : k = 0
-    · rw [h, prefP_zero]
-    by_cases hm : k = N
-    · rw [hm, prefP_self _ (by omega)]
-    exact h0 k (mem_Icc.mpr (by omega))
+  have pre := hr (by linarith)
   constructor
   · intro n hn
     have h1 := pre (n+1) hn
@@ -57,24 +51,24 @@ private lemma column_bound (hN : 2 ≤ N) (u : ℕ → ℂ)
     unfold prefP at h1 h2
     rw [sum_range_succ, h2, zero_add, hcol] at h1
     exact sub_eq_zero.mp h1
-  · have eq : lagSum N u = ∑ t ∈ Icc 1 (N-1), 2 * g t ^ 2 := by linarith
+  · have eq : lagSum N L u = ∑ t ∈ Icc 1 L, 2 * g t ^ 2 := by linarith
     have ht := tight hle eq 1 (mem_Icc.mpr (by omega))
     change ‖aperiodicACF N u 1‖ = g 1
     nlinarith [norm_nonneg (aperiodicACF N u 1),
       show 0 ≤ g 1 from sum_nonneg fun _ _ => by positivity]
 
-theorem column_rigidity (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
+theorem prefix_column_rigidity {L : ℕ} (hN : 2 ≤ N) (hL1 : 1 ≤ L) (hL : L < N) (U : Matrix (Fin N) (Fin N) ℂ)
     (hU : IsUnitaryMatrix N U)
-    (heq : fourth N U = (2 * (N : ℝ)^2 + 1) / (6 * (N : ℝ)))
+    (heq : ∑ i ∈ range N, ∑ t ∈ Icc 1 L, 2 * ‖aperiodicACF N (matEntry N U i) t‖^2 =
+      (2 / (N : ℝ)) * ∑ t ∈ Icc 1 L, ((N : ℝ) - (t : ℝ))^2)
     (j : ℕ) (hj : j < N) :
     let u := matEntry N U j
     (∀ n < N, ‖u n‖ ^ 2 = 1 / (N : ℝ)) ∧
     ‖aperiodicACF N u 1‖ = ∑ s ∈ range (N-1), ‖u (s+1)‖ * ‖u s‖ := by
   let A := matEntry N U
   obtain ⟨hc,hr,_⟩ := L1_1_unitary_matrix_cp_free_bound N hN U hU
-  have hn : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-  have bsum : ∑ i ∈ range N, weightedPower N (A i) =
-      (2 / (N : ℝ)) * ∑ t ∈ Icc 1 (N - 1), ((N : ℝ) - (t : ℝ)) ^ 2 := by
+  have bsum : ∑ i ∈ range N, weightedPower N L (A i) =
+      (2 / (N : ℝ)) * ∑ t ∈ Icc 1 L, ((N : ℝ) - (t : ℝ)) ^ 2 := by
     unfold weightedPower
     rw [sum_comm, mul_sum]
     refine sum_congr rfl fun k hk => ?_
@@ -85,22 +79,36 @@ theorem column_rigidity (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
         refine sum_congr rfl fun m hm => ?_
         rw [← mul_sum, show ∑ i ∈ range N, ‖A i m‖ ^ 2 = 1 from hr m (mem_range.mp hm), mul_one]
       _ = _ := by rw [sum_dLag_eq N k hN hk1 (by omega)]; ring
+  have es : ∑ i ∈ range N, lagSum N L (A i) = ∑ i ∈ range N, weightedPower N L (A i) :=
+    heq.trans bsum.symm
+  apply (column_bound hN hL1 hL (A j) (hc j hj)).2
+  exact tight (fun i hi => (column_bound hN hL1 hL (A i) (hc i (mem_range.mp hi))).1)
+    es j (mem_range.mpr hj)
+
+theorem column_rigidity (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
+    (hU : IsUnitaryMatrix N U)
+    (heq : fourth N U = (2 * (N : ℝ)^2 + 1) / (6 * (N : ℝ)))
+    (j : ℕ) (hj : j < N) :
+    let u := matEntry N U j
+    (∀ n < N, ‖u n‖ ^ 2 = 1 / (N : ℝ)) ∧
+    ‖aperiodicACF N u 1‖ = ∑ s ∈ range (N-1), ‖u (s+1)‖ * ‖u s‖ := by
+  let A := matEntry N U
+  obtain ⟨hc,_,_⟩ := L1_1_unitary_matrix_cp_free_bound N hN U hU
+  have hn : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
   have z (i : ℕ) (hi : i ∈ range N) : ‖aperiodicACF N (A i) 0‖ ^ 2 = 1 := by
     have h : aperiodicACF N (A i) 0 = 1 := by
       simp only [aperiodicACF, Nat.sub_zero, add_zero, Complex.mul_conj, Complex.normSq_eq_norm_sq,
         ← Complex.ofReal_sum, A, hc i (mem_range.mp hi), Complex.ofReal_one]
     simp [h]
-  have es : ∑ i ∈ range N, lagSum N (A i) = ∑ i ∈ range N, weightedPower N (A i) := by
-    rw [fourth_eq_cpFreeL4Mat N (by omega), cpFreeL4Mat, sum_add_distrib] at heq
-    change (1 / (2 * (N : ℝ))) * ((∑ i ∈ range N, ‖aperiodicACF N (A i) 0‖ ^ 2) +
-      ∑ i ∈ range N, lagSum N (A i)) = _ at heq
-    rw [sum_congr rfl z, sum_const, card_range, nsmul_eq_mul] at heq
-    rw [bsum, sum_sub_sq_Icc N hN]
-    field_simp at heq ⊢
-    linarith
-  apply (column_bound hN (A j) (hc j hj)).2
-  exact tight (fun i hi => (column_bound hN (A i) (hc i (mem_range.mp hi))).1)
-    es j (mem_range.mpr hj)
+  apply prefix_column_rigidity (L := N-1) hN (by omega) (by omega) U hU _ j hj
+  change ∑ i ∈ range N, lagSum N (N-1) (A i) = _
+  rw [fourth_eq_cpFreeL4Mat N (by omega), cpFreeL4Mat, sum_add_distrib] at heq
+  change (1 / (2 * (N : ℝ))) * ((∑ i ∈ range N, ‖aperiodicACF N (A i) 0‖ ^ 2) +
+    ∑ i ∈ range N, lagSum N (N-1) (A i)) = _ at heq
+  rw [sum_congr rfl z, sum_const, card_range, nsmul_eq_mul] at heq
+  rw [sum_sub_sq_Icc N hN]
+  field_simp at heq ⊢
+  linarith
 
 private lemma aligned (m : ℕ) (z : ℕ → ℂ)
     (h : ‖∑ k ∈ range m, z k‖ = ∑ k ∈ range m, ‖z k‖) :
@@ -130,13 +138,14 @@ private lemma aligned (m : ℕ) (z : ℕ → ℂ)
       nlinarith
   rw [← hz, mul_assoc, mul_comm (conj q), h1, mul_one]
 
-/-- All columns of an extremizer have unit-modulus geometric increments. -/
-theorem geometric_columns (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
-    (hU : IsUnitaryMatrix N U)
-    (heq : fourth N U = (2 * (N : ℝ)^2 + 1) / (6 * (N : ℝ))) (j : Fin N) :
+theorem geometric_of_rigidity (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
+    (j : Fin N) (hrig :
+      let u := matEntry N U j.val
+      (∀ n < N, ‖u n‖ ^ 2 = 1 / (N : ℝ)) ∧
+      ‖aperiodicACF N u 1‖ = ∑ s ∈ range (N-1), ‖u (s+1)‖ * ‖u s‖) :
     ∃ a q : ℂ, ‖a‖ = 1 / Real.sqrt N ∧ ‖q‖ = 1 ∧ ∀ i : Fin N, U i j = a * q ^ i.val := by
   let u := matEntry N U j.val
-  obtain ⟨hflat,htri⟩ := column_rigidity hN U hU heq j.val j.isLt
+  obtain ⟨hflat,htri⟩ := hrig
   have hn : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
   let c : ℝ := 1 / Real.sqrt N
   have hnorm (n : ℕ) (h : n < N) : ‖u n‖ = c := by
@@ -167,9 +176,18 @@ theorem geometric_columns (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
   refine ⟨u 0, q, hnorm 0 (by omega), hq, fun i => ?_⟩
   simpa only [u, matEntry, i.isLt, j.isLt, ↓reduceDIte] using geom i.val i.isLt
 
+/-- All columns of an extremizer have unit-modulus geometric increments. -/
+theorem geometric_columns (hN : 2 ≤ N) (U : Matrix (Fin N) (Fin N) ℂ)
+    (hU : IsUnitaryMatrix N U)
+    (heq : fourth N U = (2 * (N : ℝ)^2 + 1) / (6 * (N : ℝ))) (j : Fin N) :
+    ∃ a q : ℂ, ‖a‖ = 1 / Real.sqrt N ∧ ‖q‖ = 1 ∧ ∀ i : Fin N, U i j = a * q ^ i.val := by
+  exact geometric_of_rigidity hN U j (column_rigidity hN U hU heq j.val j.isLt)
+
 end
 end OFDMISAC.Paper1.Fourier
 
 #print axioms OFDMISAC.Paper1.prefix_rigidity
 #print axioms OFDMISAC.Paper1.Fourier.column_rigidity
 #print axioms OFDMISAC.Paper1.Fourier.geometric_columns
+
+#print axioms OFDMISAC.Paper1.Fourier.prefix_column_rigidity

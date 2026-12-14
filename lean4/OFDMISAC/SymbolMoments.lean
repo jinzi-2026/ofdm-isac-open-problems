@@ -132,13 +132,13 @@ private lemma cterm (b : ℂ) (i j k l : Fin N) :
 private def form (B : Fin N → Fin N → ℂ) (x : Fin N → A) :=
   ∑ i, ∑ j, B i j * (d.sym (x i) * conj (d.sym (x j)))
 
-private lemma mean_form (hd : Standard d) (B : Fin N → Fin N → ℂ) :
-    cmean d (fun x => form d B x * form d B x) =
-      (∑ i, B i i)^2 + (∑ i, ∑ j, B i j * B j i) +
-      (∑ i, B i i ^ 2) * ((kurtosis d : ℂ) - 2) := by
+private lemma mixed_form (hd : Standard d) (B C : Fin N → Fin N → ℂ) :
+    cmean d (fun x => form d B x * form d C x) =
+      (∑ i, B i i) * (∑ i, C i i) + (∑ i, ∑ j, B i j * C j i) +
+      (∑ i, B i i * C i i) * ((kurtosis d : ℂ) - 2) := by
   have expand (x : Fin N → A) :
-      form d B x * form d B x =
-        ∑ i, ∑ j, ∑ k, ∑ l, (B i j * B k l) * (d.sym (x i) * conj (d.sym (x j)) *
+      form d B x * form d C x =
+        ∑ i, ∑ j, ∑ k, ∑ l, (B i j * C k l) * (d.sym (x i) * conj (d.sym (x j)) *
           (d.sym (x k) * conj (d.sym (x l)))) := by
     unfold form
     rw [sum_mul]
@@ -150,21 +150,51 @@ private lemma mean_form (hd : Standard d) (B : Fin N → Fin N → ℂ) :
     rw [mul_sum]
     exact sum_congr rfl fun l _ => by ring
   have pair (i j : Fin N) :
-      (∑ k, ∑ l, B i j * B k l * corr d i j k l) =
-        (if i = j then B i i * (∑ k, B k k) else 0) +
-        B i j * B j i +
-        (if i = j then B i i ^ 2 * ((kurtosis d : ℂ) - 2) else 0) := by
+      (∑ k, ∑ l, B i j * C k l * corr d i j k l) =
+        (if i = j then B i i * (∑ k, C k k) else 0) +
+        B i j * C j i +
+        (if i = j then B i i * C i i * ((kurtosis d : ℂ) - 2) else 0) := by
     by_cases h : i = j
     · subst j
       simp only [corr_eq d hd, ↓reduceIte, mul_add, sum_add_distrib, mul_ite, mul_zero, mul_one]
-      simp [sum_ite_irrel, ← mul_sum, pow_two]
+      simp [sum_ite_irrel, ← mul_sum ]
     · simp [corr_eq d hd, h]
   simp_rw [expand, csum, cterm, pair]
-  simp [sum_add_distrib, ← sum_mul, pow_two]
+  simp [sum_add_distrib, ← sum_mul ]
+
+private lemma mean_form (hd : Standard d) (B : Fin N → Fin N → ℂ) :
+    cmean d (fun x => form d B x * form d B x) =
+      (∑ i, B i i)^2 + (∑ i, ∑ j, B i j * B j i) +
+      (∑ i, B i i ^ 2) * ((kurtosis d : ℂ) - 2) := by
+  simpa only [pow_two] using mixed_form d hd B B
 
 private lemma real_cmean (f : (Fin N → A) → ℝ) :
     (expect d f : ℂ) = cmean d (fun x => (f x : ℂ)) := by
   simp [expect, cmean]
+
+/-- Fourth-moment contraction for an arbitrary complex quadratic form.
+In particular no fourth phase symmetry is required. -/
+theorem quadratic_second (hd : Standard d) (B : Fin N → Fin N → ℂ) :
+    expect d (fun x : Fin N → A => ‖∑ i, ∑ j, B i j * (d.sym (x i) * conj (d.sym (x j)))‖^2) =
+      ‖∑ i, B i i‖^2 + (∑ i, ∑ j, ‖B i j‖^2) +
+      (kurtosis d - 2) * (∑ i, ‖B i i‖^2) := by
+  let C := fun i j => conj (B j i)
+  have hc (x : Fin N → A) : form d C x = conj (form d B x) := by
+    rw [form, sum_comm, form, map_sum]
+    refine sum_congr rfl fun i _ => ?_
+    rw [map_sum]
+    refine sum_congr rfl fun j _ => ?_
+    simp [C,mul_comm]
+  have h := mixed_form d hd B C
+  simp_rw [hc] at h
+  have normCast (z : ℂ) : ((‖z‖^2 : ℝ) : ℂ) = z * conj z := by
+    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  apply Complex.ofReal_injective
+  rw [real_cmean]
+  simp only [Complex.ofReal_add, Complex.ofReal_sum, Complex.ofReal_mul, normCast,
+    Complex.ofReal_sub, Complex.ofReal_ofNat, map_sum]
+  rw [mul_comm ((kurtosis d : ℂ) - 2)]
+  simpa only [form, map_sum] using h
 
 /-- Second moment of the energy of an independent word. -/
 theorem energy_square (hd : Standard d) (N : ℕ) :
@@ -209,3 +239,5 @@ end OFDMISAC.Paper1.Moments
 
 #print axioms OFDMISAC.Paper1.Moments.energy_square
 #print axioms OFDMISAC.Paper1.Moments.fourth_moment
+
+#print axioms OFDMISAC.Paper1.Moments.quadratic_second

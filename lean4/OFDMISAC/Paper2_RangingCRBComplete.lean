@@ -511,6 +511,73 @@ theorem L2_4_birkhoff_tail_majorization (N : ℕ) (B : ℕ → ℕ → ℝ) (f :
       exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
     linarith
 
+/-- Rearrangement against any increasing grid test function. -/
+theorem monotone_pairing (N : ℕ) (B : ℕ → ℕ → ℝ) (f g : ℕ → ℝ)
+    (hDS : IsDoublyStochastic N B)
+    (hf_mono : ∀ i j, i ≤ j → j < N → f i ≤ f j)
+    (hg_mono : ∀ i j, i ≤ j → j < N → g i ≤ g j) :
+    ∑ k ∈ range N, g k * (meanFreq N B f k - f k) ≤ 0 := by
+  set mu : ℕ → ℝ := meanFreq N B f with hmu_def
+  have hmaj := L2_4_birkhoff_tail_majorization N B f hDS hf_mono
+  have hrearr : ∑ k ∈ range N, g k * (mu k - f k) ≤ 0 := by
+    let T : ℕ → ℝ := fun r => ∑ k ∈ Ico r N, (mu k - f k)
+    have hT0 : T 0 = 0 := by
+      dsimp only [T]
+      rw [Nat.Ico_zero_eq_range, Finset.sum_sub_distrib, hmu_def, hmaj.1, sub_self]
+    have hTN : T N = 0 := by
+      dsimp only [T]
+      simp
+    have hT_nonpos : ∀ r ≤ N, T r ≤ 0 := by
+      intro r hr
+      dsimp only [T]
+      rw [Finset.sum_sub_distrib]
+      have hr_le := hmaj.2 r hr
+      rw [← hmu_def] at hr_le
+      linarith
+    have hstep : ∀ k < N, mu k - f k = T k - T (k + 1) := by
+      intro k hk
+      dsimp only [T]
+      have hcons := (Finset.sum_Ico_consecutive (fun j => mu j - f j) (Nat.le_succ k) (Nat.succ_le_of_lt hk)).symm
+      rw [hcons, Nat.Ico_succ_singleton, Finset.sum_singleton]
+      ring
+    have habel : ∀ M ≤ N,
+        ∑ k ∈ range M, g k * (T k - T (k + 1)) =
+        g 0 * T 0 + (∑ r ∈ Ico 1 M, (g r - g (r - 1)) * T r) -
+          (if M = 0 then g 0 * T 0 else g (M - 1) * T M) := by
+      intro M
+      induction M with
+      | zero =>
+        intro _
+        simp
+      | succ m ihm =>
+        intro hmN
+        rw [Finset.sum_range_succ, ihm (by omega)]
+        cases m with
+        | zero =>
+          simp
+          ring
+        | succ q =>
+          simp only [Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+          rw [Finset.sum_Ico_succ_top (by omega : 1 ≤ q + 1)]
+          simp only [Nat.add_sub_cancel]
+          ring
+    have hsum_eq : ∑ k ∈ range N, g k * (mu k - f k) =
+        ∑ k ∈ range N, g k * (T k - T (k + 1)) := by
+      refine Finset.sum_congr rfl fun k hk => ?_
+      rw [hstep k (mem_range.mp hk)]
+    rw [hsum_eq, habel N le_rfl]
+    by_cases hN0 : N = 0
+    · subst hN0
+      simp
+    · simp only [hN0, ↓reduceIte, hT0, hTN, mul_zero, zero_add, sub_zero]
+      refine Finset.sum_nonpos fun r hr => ?_
+      have hr1 : 1 ≤ r := (mem_Ico.mp hr).1
+      have hrN : r < N := (mem_Ico.mp hr).2
+      have hinc : g (r - 1) ≤ g r := hg_mono (r - 1) r (by omega) hrN
+      have hTr : T r ≤ 0 := hT_nonpos r (Nat.le_of_lt hrN)
+      exact mul_nonpos_of_nonneg_of_nonpos (by linarith) hTr
+  exact hrearr
+
 /-- Dispersion, mean-frequency coupling, and a squared Lipschitz difference bound
 for doubly stochastic B under the two order assumptions. The full C^2 pairing
 in Lemma F6_L2 also requires cancellation against a test function. -/
@@ -547,64 +614,8 @@ theorem L2_5_birkhoff_rearrangement_and_commutator (N : ℕ) (B : ℕ → ℕ �
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun n hn => ?_
     rw [← Finset.sum_mul, hDS.2.2 n (mem_range.mp hn), one_mul]
-  have hmaj := L2_4_birkhoff_tail_majorization N B f hDS hf_mono
-  have hrearr : ∑ k ∈ range N, mu k * (mu k - f k) ≤ 0 := by
-    let T : ℕ → ℝ := fun r => ∑ k ∈ Ico r N, (mu k - f k)
-    have hT0 : T 0 = 0 := by
-      dsimp only [T]
-      rw [Nat.Ico_zero_eq_range, Finset.sum_sub_distrib, hmu_def, hmaj.1, sub_self]
-    have hTN : T N = 0 := by
-      dsimp only [T]
-      simp
-    have hT_nonpos : ∀ r ≤ N, T r ≤ 0 := by
-      intro r hr
-      dsimp only [T]
-      rw [Finset.sum_sub_distrib]
-      have hr_le := hmaj.2 r hr
-      rw [← hmu_def] at hr_le
-      linarith
-    have hstep : ∀ k < N, mu k - f k = T k - T (k + 1) := by
-      intro k hk
-      dsimp only [T]
-      have hcons := (Finset.sum_Ico_consecutive (fun j => mu j - f j) (Nat.le_succ k) (Nat.succ_le_of_lt hk)).symm
-      rw [hcons, Nat.Ico_succ_singleton, Finset.sum_singleton]
-      ring
-    have habel : ∀ M ≤ N,
-        ∑ k ∈ range M, mu k * (T k - T (k + 1)) =
-        mu 0 * T 0 + (∑ r ∈ Ico 1 M, (mu r - mu (r - 1)) * T r) -
-          (if M = 0 then mu 0 * T 0 else mu (M - 1) * T M) := by
-      intro M
-      induction M with
-      | zero =>
-        intro _
-        simp
-      | succ m ihm =>
-        intro hmN
-        rw [Finset.sum_range_succ, ihm (by omega)]
-        cases m with
-        | zero =>
-          simp
-          ring
-        | succ q =>
-          simp only [Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
-          rw [Finset.sum_Ico_succ_top (by omega : 1 ≤ q + 1)]
-          simp only [Nat.add_sub_cancel]
-          ring
-    have hsum_eq : ∑ k ∈ range N, mu k * (mu k - f k) =
-        ∑ k ∈ range N, mu k * (T k - T (k + 1)) := by
-      refine Finset.sum_congr rfl fun k hk => ?_
-      rw [hstep k (mem_range.mp hk)]
-    rw [hsum_eq, habel N le_rfl]
-    by_cases hN0 : N = 0
-    · subst hN0
-      simp
-    · simp only [hN0, ↓reduceIte, hT0, hTN, mul_zero, zero_add, sub_zero]
-      refine Finset.sum_nonpos fun r hr => ?_
-      have hr1 : 1 ≤ r := (mem_Ico.mp hr).1
-      have hrN : r < N := (mem_Ico.mp hr).2
-      have hinc : mu (r - 1) ≤ mu r := hmu_mono (r - 1) r (by omega) hrN
-      have hTr : T r ≤ 0 := hT_nonpos r (Nat.le_of_lt hrN)
-      exact mul_nonpos_of_nonneg_of_nonpos (by linarith) hTr
+  have hrearr : ∑ k ∈ range N, mu k * (mu k - f k) ≤ 0 :=
+    monotone_pairing N B f mu hDS hf_mono hmu_mono
   have hmean_bound : ∑ k ∈ range N, (mu k - f k) ^ 2 ≤ sRmsDispersion N B f := by
     have hid : ∑ k ∈ range N, (mu k - f k) ^ 2 =
         ((∑ n ∈ range N, f n ^ 2) - ∑ k ∈ range N, mu k ^ 2) +
@@ -846,3 +857,5 @@ end OFDMISAC.Paper2
 #print axioms OFDMISAC.Paper2.TS2_ranging_crb_complete_dichotomy
 #print axioms OFDMISAC.Paper2.dispersion_zero_iff_permutation
 #print axioms OFDMISAC.Paper2.ts2_mixed_witness
+
+#print axioms OFDMISAC.Paper2.monotone_pairing
