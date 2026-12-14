@@ -1,18 +1,22 @@
 # Lean companion proofs for three OFDM-ISAC manuscripts
 
-**Scope.** These files certify selected results. The strongest new result is a proof of periodic VISML optimality and **all equality cases** for finite square QAM. The three manuscripts still have unformalized claims. Existing filenames ending in `Complete` and theorem names beginning with `TS` are retained for import compatibility.
+**Scope.** These files prove selected results from the three manuscripts. They include the sharp rectangular Fourier bound, an exact counterexample to the unrestricted conditional CRB comparison, and all periodic VISML minimizers for finite square QAM. The table lists the remaining gaps. Earlier `Complete` filenames and `TS` theorem names are retained for import compatibility.
 
 | Manuscript and claim | Lean entry point | Status |
 | --- | --- | --- |
-| [1. CP-free OFDM](../../papers/cp_free_ofdm_isac_paper.tex) - IDFT unitarity, maximum of the autocorrelation objective, EISL comparisons for `N >= 2` | [`TS1_cp_free_ofdm_eisl_complete_resolution`](Paper1_CPFreeComplete.lean) | **Proved** for `cpFreeL4Mat` and `eislMat` |
+| [1. CP-free OFDM](../../papers/cp_free_ofdm_isac_paper.tex) - zero padding, Parseval, actual truncated DFT and sharp maximum | [`fourth_eq_cpFreeL4Mat`, `truncated_dft_maximum`](FourierBridge.lean) | **Proved** for arbitrary complex matrices in the identity and unitary matrices with `N >= 2` in the maximum |
+| 1. Mean aperiodic sidelobe energy and IDFT optimality | [`expected_eisl_eq`, `idft_minimizes_expected_eisl`](ExpectedEISL.lean) | **Proved** for finite independent identically distributed symbols with zero first and second complex moments and unit power. Optimality uses `mu4 <= 2` |
 | 1. Weighted lag maximum and exact IDFT value | `idft_maximizes_lagEnergy` | **Proved** for `K N = 0` and `K` nonincreasing on lags 1 through N |
 | 1. Householder versus OFDM with guard 1 | `L1_6_householder_G1_beats_ofdm_all_N` | **Proved** for the scalar formulas, strict for `N >= 3` |
-| 1. Truncated-DFT identity, all equality cases, general insufficient guard, random delay-Doppler reduction, landscape and finite-SNR tradeoff | - | **Not covered** |
-| [2. Ranging CRB](../../papers/cp_ofdm_crb_conjecture1_paper.tex) - Fisher matrix identities, two-ring moments, profile counts and ratio `214/221`, rearrangement | [`L2_1` through `L2_5`](Paper2_RangingCRBComplete.lean) | **Proved** for the specified formulas and states |
+| 1. All equality cases, general insufficient guard, random delay-Doppler reduction, landscape and finite-SNR tradeoff | - | **Not covered** |
+| [2. Ranging CRB](../../papers/cp_ofdm_crb_conjecture1_paper.tex) - finite product law, mean Fisher matrix, conditioning event and inverse-trace cost | [`mean_power`](SymbolLaw.lean), [`mean_fisher`, `accepted_invertible`](RangingProbability.lean) | **Proved** for the specified physical design and weighted finite alphabet. Invertibility on the event uses a nonsingular reference and `rho < 1` |
+| 2. Conjecture 1 over all dimensions | [`LiuComparison`, `not_liu_comparison`](RangingTarget.lean) | **Refuted** by the one-target, five-subcarrier QPSK example |
+| 2. Theorem R1b for every `z1 < rho < 1` | [`truncation_paradox`](QPSKFisher.lean), [`physical_counterexample`](RangingTarget.lean) | **Proved** from the waveform. Acceptance probability `3/8`, conditional ratio `214/221` |
+| 2. Single-target formulas, two-ring moments and rearrangement | [`L2_1` through `L2_5`](Paper2_RangingCRBComplete.lean) | **Proved** for the statements in that file |
 | 2. Zero dispersion exactly for permutation matrices | `dispersion_zero_iff_permutation` | **Proved** for doubly stochastic matrices and distinct frequencies |
-| 2. Zero dispersion exactly on the OFDM orbit, equality of conditional averages on that orbit | [`zero_iff_ofdm`, `conditional_mean_at_zero`](RangingEquality.lean) | **Proved** for distinct frequencies. The average uses a uniform finite alphabet, a power-based cost and a power-based event of positive probability |
+| 2. Zero dispersion and equality on the OFDM orbit | [`zero_iff_ofdm`](RangingEquality.lean), [`conditional_crb_at_zero`](RangingProbability.lean) | **Proved** for the normalized frequency grid and positive conditioning mass, including nonuniform symbol probabilities |
 | 2. Ordering, size, constants and strict dispersion threshold | `TS2_ranging_crb_complete_dichotomy` | **Assumed** in the two remainder inequalities. `ts2_mixed_witness` supplies an example |
-| 2. Off-orbit conditional expectation comparison, finite counterexample from waveforms, large-N probability bounds and equality for the regularized objective | - | **Not covered** |
+| 2. General two-ring counterexample for every finite N >= 4, large-N tail bounds and regularized global optimality | - | **Not covered** |
 | [3. VISML](../../papers/ofdm_visml_conjecture_paper.tex) - actual periodic variance and all minimizers for uniform square QAM, `L >= 3`, `N >= 2` | [`square_qam_periodic_visml`](FinitePACF.lean) | **Proved** from the normalized grid, including `N = 2, 3, 4, 5` |
 | 3. Finite-alphabet periodic criterion | `finite_gap`, `finite_minimum`, `finite_eq_iff` | **Proved** under unit power and quarter-turn symmetry. Equality characterization uses two strict moment inequalities |
 | 3. Algebraic periodic variance expression | [`pacf_eq_iff_phasePermutation`, `qam_pacf_minimizers`](Paper3_VISMLComplete.lean) | **Proved** for `pacfVarTotal` under the stated moment conditions |
@@ -26,7 +30,7 @@ The rows below group related statements. "Partial" means only the indicated part
 
 | Paper 1 | Coverage |
 | --- | --- |
-| `thm:main_ofdm` | Partial. `TS1` proves attainment and the inequality for the reduced functional. The orbit classification remains open in these files. |
+| `thm:main_ofdm` | Partial. `truncated_dft_maximum` proves the stated sharp inequality and IDFT attainment for the actual matrix product. Classification of all maximizers remains. |
 | `lem:key`, `thm:2d_all_N` | Partial. `P_NL_nonneg` and `idft_maximizes_lagEnergy` prove the prefix inequality and the weighted maximum after reduction. |
 | `thm:householder` | Partial. `L1_6` compares two formulas. |
 | `thm:phase`, `thm:guard_exact`, `thm:2d_eisl` | Not covered. General guard analysis, exact small cases and the ambiguity reduction. |
@@ -34,13 +38,15 @@ The rows below group related statements. "Partial" means only the indicated part
 
 | Paper 2 | Coverage |
 | --- | --- |
-| `conj:liu`, `lem:L1_crb` | The full conjecture is not formalized. `L2_1` proves the delay-independent Fisher identities and exhibits the inverse column under its hypotheses. |
-| `thm:R1a`, `thm:R1b` | Partial. `L2_2` proves moment and coefficient inequalities. `L2_3` proves finite counts, a column test and a ratio. |
+| `conj:liu` | Refuted. `not_liu_comparison` specializes the physical comparison to a fully specified counterexample. |
+| `lem:L1_crb` | Partial. `single_target_fisher` identifies the complex Jacobian model with the real gradients. `single_crb_formula` proves the inverse entry under invertibility and nonzero dispersion. The general positive-definiteness criterion remains. |
+| `thm:R1a` | Partial. `L2_2` proves the moment and coefficient inequalities. |
+| `thm:R1b` | Proved for the full stated threshold interval. `accept_profile` uses the Euclidean operator norm. `truncation_paradox` computes both conditional means. |
 | `lem:L1_resolvent`, `thm:F2_delta2`, `lem:M3`, `thm:F2_delta3`, `thm:F3_delta3` | Not covered. Resolvent, second- and third-order analysis. |
 | `lem:F5_bridge`, `thm:F5_rosetta`, `thm:F5_main` | Not covered. Continuum limit and multi-target curvature. |
 | `lem:F6_L1`, `lem:F6_L2` | Partial. `L2_4` and `L2_5` give rearrangement and squared Lipschitz estimates. The full smooth pairing bound is missing. |
 | `lem:F6_L3`, `lem:F6_L4`, `thm:F6_rem` | Not covered. Matrix moments, exchangeability and higher-order remainders. |
-| `thm:main`, `lem:F7_tail`, `thm:R7`, `cor:R7` | Partial. `TS2` compares terms given size and tail hypotheses. `conditional_mean_at_zero` proves on-orbit equality for finite uniform symbols and power-based events and costs. The regularization, concentration and off-orbit bounds remain unproved. |
+| `thm:main`, `lem:F7_tail`, `thm:R7`, `cor:R7` | Partial. `TS2` compares terms given size and tail hypotheses. `conditional_crb_at_zero` proves on-orbit equality in the weighted finite model. The regularization, concentration and off-orbit bounds remain unproved. |
 
 | Paper 3 | Coverage |
 | --- | --- |
@@ -58,8 +64,9 @@ The rows below group related statements. "Partial" means only the indicated part
 
 ## What to check in the statements
 
-- **Paper 1.** The value attained by IDFT is `(2*N^2 + 1)/(6*N)`. The proof starts from a sum of squared autocorrelations. Deriving this expression from the Fourier model and deriving EISL from random symbols are separate steps.
-- **Paper 2.** The manuscript gives finite counterexamples to Conjecture 1. A proof of the unrestricted inequality for all dimensions would conflict with those counterexamples. The goal for the original objective at large N is the bound in `cor:R7`, with a tail term. The Lean inequalities compare its scalar terms. In [RangingEquality.lean](RangingEquality.lean), the proof uses the squared magnitudes of the entries of `Q = U^H F^H`. Equality on the OFDM orbit follows by permuting all input words. This leaves the identification of the particular CRB function and truncation event to the manuscript. In the witness, the uniform matrix at `N = 5` has dispersion 10 and threshold 5. A permutation has dispersion zero and cannot meet a strict nonnegative threshold.
+- **Paper 1.** [FourierBridge](FourierBridge.lean) splits the squared Fourier magnitude into positive and negative lags. Unitarity gives the exact factor `1/(2*N)`. For `mu4 < 2`, `eisl_order_iff` reverses the ordering of the two objectives. [SymbolMoments](SymbolMoments.lean) derives the fourth moment of a linear form and the second moment of input energy. [ExpectedEISL](ExpectedEISL.lean) then averages over every word, starting from the positive nonzero lags of the transmitted signal. The attained fourth-power sum is `(2*N^2 + 1)/(6*N)`.
+- **Paper 2.** [SymbolLaw](SymbolLaw.lean) uses product weights. [RangingProbability](RangingProbability.lean) builds the complex Jacobian and `J = sum_n w_n C_n`. It uses the spectral norm of `Jbar^-1 (J - Jbar)` and the delay trace of `J^-1`. The comparison requires both conditioning probabilities to be positive. [RangingTarget](RangingTarget.lean) verifies that the single-target coordinates preserve the matrix, operator norm, event, cost and conditional objective.
+- **The finite counterexample.** [QPSKWords](QPSKWords.lean) proves unitarity of the modulator and reduces 1024 equiprobable words to 256 states, each repeated four times. [QPSKSpectrum](QPSKSpectrum.lean) proves the radical threshold is in `(0,1)` and bounds the special profile from above. A column of norm greater than one excludes every remaining non-flat profile. [QPSKFisher](QPSKFisher.lean) derives the inverse entries, proves the event classification and averages the accepted costs. There are 64 flat states and 32 accepted non-flat states. The off-orbit example addresses the unrestricted finite comparison. Large-N claims for fixed alphabets, regularization and the tail estimate in `cor:R7` are separate.
 - **Paper 3.** In `OFDMISAC.Paper3.FinitePACF`, the sample space consists of all words of length N from an L by L grid, with equal weights. The proof computes the radial moments through order eight and uses a first-order projection to bound `N^2 * Var(sum_i |(F U s)_i|^4)`. Equality holds exactly for `U = IDFT * P`, where each column of P has a single unit-modulus entry in a distinct row. This proof is independent of the four-term formula. The `N >= 6` condition in `TS3` belongs to the strict aperiodic phase comparison. The corresponding expressions tie at 3, 4 and 5 for the applicable parity.
 
 ## Regression checks
@@ -89,15 +96,16 @@ lake env bash -eu -c '
   do
     lean -R "$d/.." -o "$1/$name.olean" "$d/../$name.lean"
   done
-  for name in Paper1_CPFreeComplete Paper2_RangingCRBComplete Paper3_VISMLComplete
+  for name in Paper1_CPFreeComplete Paper2_RangingCRBComplete Paper3_VISMLComplete \
+              RangingEquality SymbolLaw SymbolMoments FourierBridge ExpectedEISL \
+              RangingProbability QPSKWords QPSKSpectrum QPSKFisher RangingTarget
   do
     lean -R "$d" -o "$1/$name.olean" "$d/$name.lean"
   done
-  lean -R "$d" "$d/RangingEquality.lean"
   lean -R "$d" "$d/FinitePACF.lean"
   lean -R "$d" "$d/CheckHadamard.lean"
   lean -R "$d" "$d/CheckDefinitions.lean"
 ' _ "$OUT" "$ISAC"
 ```
 
-The seven Lean files in this directory contain 39 `#print axioms` queries (9, 8, 8, 4, 7, 3 and 0 in compilation order). Check for successful exits and dependencies drawn only from `propext`, `Classical.choice` and `Quot.sound`. The four parent modules print their own checks separately.
+The 16 Lean files in this directory contain 90 `#print axioms` queries (9, 8, 8, 4, 7, 2, 4, 3, 8, 6, 3, 9, 9, 7, 3 and 0 in compilation order). Check for successful exits and dependencies drawn only from `propext`, `Classical.choice` and `Quot.sound`. The four parent modules print their own checks separately.
