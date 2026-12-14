@@ -653,13 +653,12 @@ lemma step2_per_lag_EO_split (N k : ℕ) (hN : 2 ≤ N) (hk : 1 ≤ k) (hkN : k 
 noncomputable def PNL (N L : ℕ) (x : ℕ → ℝ) : ℝ :=
   ∑ k ∈ Icc 1 L, PLag N k x
 
-theorem P_NL_nonneg (N L : ℕ) (hN : 2 ≤ N) (_hL1 : 1 ≤ L) (hLN : L < N) (x : ℕ → ℝ) :
-    0 ≤ PNL N L x := by
+theorem prefix_rigidity (N L : ℕ) (hN : 2 ≤ N) (_hL1 : 1 ≤ L) (hLN : L < N) (x : ℕ → ℝ) :
+    0 ≤ PNL N L x ∧
+    (PNL N L x = 0 → ∀ k ∈ Icc 1 L, prefP N (fun m => x m ^ 2) k = 0) := by
   set y : ℕ → ℝ := fun m => x m ^ 2
   set O : ℕ → ℝ := oddO N y
   have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
-  suffices hNP : 0 ≤ (N : ℝ) * PNL N L x by
-    exact nonneg_of_mul_nonneg_right hNP hNpos
   have hQ_nonneg : 0 ≤ (N : ℝ) * ∑ k ∈ Icc 1 L, QQuadLag N k x := by
     apply mul_nonneg hNpos.le
     refine Finset.sum_nonneg fun k hk => ?_
@@ -695,7 +694,6 @@ theorem P_NL_nonneg (N L : ℕ) (hN : 2 ≤ N) (_hL1 : 1 ≤ L) (hLN : L < N) (x
       exact step2_per_lag_EO_split N k hN hk'.1 (by omega) x
     rw [hEO]
     ring
-  rw [hdecomp]
   have hEven_nonneg :
       0 ≤ ∑ k ∈ Icc 1 L,
         (2 * ∑ r ∈ Ico 1 (N - k), (evenE N y (r + k) - evenE N y r) ^ 2 +
@@ -782,7 +780,41 @@ theorem P_NL_nonneg (N L : ℕ) (hN : 2 ≤ N) (_hL1 : 1 ≤ L) (hLN : L < N) (x
       have hkL : (k : ℝ) ≤ (L : ℝ) := by exact_mod_cast (mem_Icc.mp hk).2
       exact mul_nonneg (by linarith) (sq_nonneg _)
     positivity
-  linarith
+  constructor
+  · apply nonneg_of_mul_nonneg_right _ hNpos
+    rw [hdecomp]
+    linarith
+  intro hz k hk
+  rw [hz, mul_zero] at hdecomp
+  have hkL : (k : ℝ) ≤ (L : ℝ) := by exact_mod_cast (mem_Icc.mp hk).2
+  have hev := (Finset.sum_eq_zero_iff_of_nonneg
+    (fun j (_ : j ∈ Icc 1 L) => show 0 ≤
+      2 * (∑ r ∈ Ico 1 (N - j), (evenE N y (r + j) - evenE N y r) ^ 2) +
+      2 * ((j : ℝ) + 1) * evenE N y j ^ 2 from by positivity)).mp (by linarith) k hk
+  have he : evenE N y k = 0 := by
+    have h := Finset.sum_nonneg (s := Ico 1 (N - k))
+      (fun r _ => sq_nonneg (evenE N y (r + k) - evenE N y r))
+    by_contra hn
+    have hh : 0 < 2 * ((k : ℝ) + 1) * evenE N y k ^ 2 := by positivity
+    linarith
+  rw [hOdd_eq] at hdecomp
+  have hout : 0 ≤ ∑ j ∈ Icc 1 L,
+      ∑ r ∈ (Ico 1 (N - j)).filter (fun r => L < r + j), (O (r + j) - O r) ^ 2 := by
+    positivity
+  have hn (j : ℕ) (hj : j ∈ Icc 1 L) : 0 ≤ ((L : ℝ) - (j : ℝ) + 1) * O j ^ 2 := by
+    have hjL : (j : ℝ) ≤ (L : ℝ) := by exact_mod_cast (mem_Icc.mp hj).2
+    exact mul_nonneg (by linarith) (sq_nonneg _)
+  have hzO := (Finset.sum_eq_zero_iff_of_nonneg hn).mp
+    (by linarith [Finset.sum_nonneg hn, sq_nonneg (∑ j ∈ Icc 1 L, O j)]) k hk
+  have ho : O k = 0 := by
+    have ht : 0 < (L : ℝ) - k + 1 := by linarith
+    exact sq_eq_zero_iff.mp ((mul_eq_zero.mp hzO).resolve_left ht.ne')
+  rw [prefP_eq_add_EO]
+  exact (congrArg₂ (· + ·) he ho).trans (zero_add _)
+
+theorem P_NL_nonneg (N L : ℕ) (hN : 2 ≤ N) (_hL1 : 1 ≤ L) (hLN : L < N) (x : ℕ → ℝ) :
+    0 ≤ PNL N L x := by
+  exact (prefix_rigidity N L hN _hL1 hLN x).1
 
 lemma sum_dLag_eq (N k : ℕ) (hN : 2 ≤ N) (_hk : 1 ≤ k) (hkN : k < N) :
     ∑ m ∈ range N, dLag N k m = 2 * ((N : ℝ) - (k : ℝ)) ^ 2 / (N : ℝ) := by
