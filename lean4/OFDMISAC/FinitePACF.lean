@@ -432,7 +432,7 @@ def scaleSq (L : ℕ) : ℝ := 2 * ((L : ℝ)^2 - 1) / 3
 def squareQAM (L : ℕ) (p : Fin L × Fin L) : ℂ :=
   ((axis p.1 : ℂ) + (axis p.2 : ℂ) * Complex.I) / (Real.sqrt (scaleSq L) : ℂ)
 
-private def quarter (L : ℕ) : Equiv.Perm (Fin L × Fin L) :=
+def quarter (L : ℕ) : Equiv.Perm (Fin L × Fin L) :=
   Equiv.mk (fun p => (p.2.rev, p.1)) (fun p => (p.2, p.1.rev))
     (by intro p; simp)
     (by intro p; simp)
@@ -443,13 +443,13 @@ private lemma axis_rev {L : ℕ} (i : Fin L) : axis i.rev = -axis i := by
   unfold axis
   linarith
 
-private lemma grid_rot (L : ℕ) (p : Fin L × Fin L) :
+lemma grid_rot (L : ℕ) (p : Fin L × Fin L) :
     squareQAM L (quarter L p) = Complex.I * squareQAM L p := by
   simp only [squareQAM, quarter, Equiv.coe_fn_mk, axis_rev, Complex.ofReal_neg, ← mul_div_assoc]
   congr 1
   linear_combination -(axis p.2 : ℂ) * Complex.I_sq
 
-private lemma scale_pos {L : ℕ} (hL : 3 ≤ L) : 0 < scaleSq L := by
+lemma scale_pos {L : ℕ} (hL : 3 ≤ L) : 0 < scaleSq L := by
   have h : (3 : ℝ) ≤ L := by exact_mod_cast hL
   unfold scaleSq
   nlinarith
@@ -481,7 +481,7 @@ private lemma product_avg {X : Type} [Fintype X] (u v : X → ℝ) :
   simp only [avg, Fintype.sum_prod_type, ← mul_sum, ← sum_mul, Fintype.card_prod, Nat.cast_mul]
   ring
 
-private lemma axis_2 (L : ℕ) [NeZero L] :
+lemma axis_2 (L : ℕ) [NeZero L] :
     avg (fun i : Fin L => axis i ^ 2) =
     ((L : ℝ)^2 - 1) / 3 := by
   have h : (L : ℝ) ≠ 0 := by exact_mod_cast (NeZero.ne L)
@@ -513,7 +513,7 @@ private lemma axis_8 (L : ℕ) [NeZero L] :
   field_simp
   ring
 
-private lemma radial_2 {L : ℕ} [NeZero L] (hL : 3 ≤ L) :
+lemma radial_2 {L : ℕ} [NeZero L] (hL : 3 ≤ L) :
     moment (squareQAM L) 1 = 1 := by
   have h : 0 < (L : ℝ)^2 - 1 := by
     have h3 : (3 : ℝ) ≤ L := by exact_mod_cast hL
@@ -534,7 +534,7 @@ private lemma radial_2 {L : ℕ} [NeZero L] (hL : 3 ≤ L) :
   field_simp
   ring
 
-private lemma radial_4 {L : ℕ} [NeZero L] (hL : 3 ≤ L) :
+lemma radial_4 {L : ℕ} [NeZero L] (hL : 3 ≤ L) :
     moment (squareQAM L) 2 = mu4QAM ((L : ℝ)^2) := by
   have h : 0 < (L : ℝ)^2 - 1 := by
     have h3 : (3 : ℝ) ≤ L := by exact_mod_cast hL
@@ -557,7 +557,7 @@ private lemma radial_4 {L : ℕ} [NeZero L] (hL : 3 ≤ L) :
   field_simp
   ring
 
-private lemma radial_6 {L : ℕ} [NeZero L] (hL : 3 ≤ L) :
+lemma radial_6 {L : ℕ} [NeZero L] (hL : 3 ≤ L) :
     moment (squareQAM L) 3 = mu6QAM ((L : ℝ)^2) := by
   have h : 0 < (L : ℝ)^2 - 1 := by
     have h3 : (3 : ℝ) ≤ L := by exact_mod_cast hL
@@ -582,7 +582,7 @@ private lemma radial_6 {L : ℕ} [NeZero L] (hL : 3 ≤ L) :
   field_simp
   ring
 
-private lemma radial_8 {L : ℕ} [NeZero L] (hL : 3 ≤ L) :
+lemma radial_8 {L : ℕ} [NeZero L] (hL : 3 ≤ L) :
     moment (squareQAM L) 4 = mu8QAM ((L : ℝ)^2) := by
   have h : 0 < (L : ℝ)^2 - 1 := by
     have h3 : (3 : ℝ) ≤ L := by exact_mod_cast hL
