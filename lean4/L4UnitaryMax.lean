@@ -19,7 +19,7 @@ for an arbitrary complex matrix $Z \in \mathbb{C}^{M \times N}$ and unitary $Q \
 3. `l4NormPow4_le_sum_row_sq_sq`: Universal sharp upper bound $\|ZQ\|_4^4 \le \sum_m \|z_m\|_2^4$.
 4. `l4NormPow4_eq_upper_iff_row_one_sparse`: Exact upper-bound equality characterization
    ($\|ZQ\|_4^4 = \sum_m \|z_m\|_2^4 \iff$ every row of $ZQ$ has at most one nonzero entry).
-5. `sum_row_sq_sq_div_le_l4NormPow4`: Universal sharp lower bound
+5. `sum_row_sq_sq_le_card_mul_l4NormPow4`: Universal sharp lower bound
    $\frac{1}{N} \sum_m \|z_m\|_2^4 \le \|ZQ\|_4^4$.
 6. `l4NormPow4_sub_ge_four_re_trace`: Exact first-order convexity / gradient lower bound
    $\|Z\tilde Q\|_4^4 - \|ZQ\|_4^4 \ge 4 \operatorname{Re}\operatorname{Tr}((Z^H (ZQ)^{\odot 3})^H (\tilde Q - Q))$.

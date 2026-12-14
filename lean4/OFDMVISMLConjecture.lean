@@ -7,34 +7,34 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum
 
 /-!
-# Lean 4 Formalization: Paper 3 — OFDM VISML Conjecture (arXiv:2407.06691 §V-B, VF1–VF4b)
+# Lean 4 Formalization: Paper 3 — OFDM VISML Conjecture (on Section V-B of arXiv:2407.06691)
 
 Machine-verified algebraic and exact-rational backbone for
-`theory/ofdm_visml_conjecture_paper.tex` (Pharos Verified Facts `VF1`–`VF4b`):
+`ofdm_visml_conjecture_paper.tex`:
 
-1. `pacf_qam_criteria_pos_all_L` & `pacf_uniform_disk_criteria_pos` (Theorem 2 / VF1):
+1. `pacf_qam_criteria_pos_all_L` & `pacf_uniform_disk_criteria_pos` (`cor:v1_qam`):
    For ALL square $L^2$-QAM ($L \ge 3$), the P-ACF VISML global-optimality criteria
    $f_0(L)$ and $f_1(L)$ have strictly positive numerators (via the $t = L^2 - 4 \ge 5$
    polynomial certificate), and the continuous uniform disk ($\mu_4 = 4/3, \mu_6 = 2, \mu_8 = 16/5$)
    satisfies $f_0 = 176/45 > 0, f_1 = 112/45 > 0$.
-2. `pacf_subgaussian_counterexample_all_K` (Theorem 3 / VF1):
+2. `pacf_subgaussian_counterexample_all_K` (`thm:v1_counter`):
    For EVERY $K \ge 5$, verifies that the $4K$-point two-ring constellation $\mathcal{S}_K$
    has unit power $\mathbb{E}[|s|^2] = 1$, $0 < r_1^2 < 1 < r_2^2$, and strict
    sub-Gaussianity $\mu_4(\mathcal{S}_K) < 5/4 < 2$ (the asymptotic ratio
-   $\mathrm{SC}/\mathrm{OFDM} \to 1/N^2$ is proved analytically in Theorem 3).
-3. `aacf_psk_refutations_exact` (Theorems 4, 6, 7 / VF2):
-   Exact rational comparison checks for the A-ACF PSK refutation values derived in
-   Theorems 4, 6, 7 ($0 < 1/2 < 1$, $1 < 80/27$, $105/32 < 32/9$, and $317/32 < 41/4$).
-4. `aacf_gaussian_exact_collapse_all_N` (Theorem V4b.1 / VF4b):
+   $\mathrm{SC}/\mathrm{OFDM} \to 1/N^2$ is proved analytically in `thm:v1_counter`).
+3. `aacf_psk_refutations_exact` (Section 3 A-ACF PSK refutations):
+   Exact rational comparison checks for the A-ACF PSK refutation values
+   ($0 < 1/2 < 1$, $1 < 80/27$, $105/32 < 32/9$, and $317/32 < 41/4$).
+4. `aacf_gaussian_exact_collapse_all_N` (`thm:v4b_closed`):
    For ALL $N \ge 2$, algebraic verification that substituting $(\mu_4, \mu_6, \mu_8) = (2, 6, 24)$
    into the closed-form rational formulas `varH1OFDM + varH2CircOFDM + varH3OFDM`
    collapses identically to $\frac{4N(14N^2 + 1)}{3}$.
-5. `aacf_phase_ramp_beats_plain_all_N_ge_6` (Theorem V3.2 & V4b.1 / VF3, VF4b):
+5. `aacf_phase_ramp_beats_plain_all_N_ge_6` (`thm:v3_phase` & `thm:v4b_closed`):
    For ALL $N \ge 6$ (both even and odd), algebraic verification that the closed-form
    phase-ramp polynomials satisfy `deltaPhaseRampEven N < deltaPhasePlain N` and
    `deltaPhaseRampOdd N < deltaPhasePlain N`.
 6. `aacf_global_elimination_sc_all_N`, `aacf_global_elimination_otfs_all_MK`, &
-   `aacf_global_elimination_afdm_all_N` (Theorem V4b.2 & Corollary V4b.2.1 / VF4b):
+   `aacf_global_elimination_afdm_all_N` (`thm:v4b_elim` & `cor:v4b_waveforms`):
    Algebraic verification that the exact $\ell_4$-deficit formulas for Single-Carrier
    ($\forall N \ge 2$), OTFS ($\forall M \ge 1, K \ge 2$), and AFDM ($\forall N \ge 3$)
    strictly exceed the universal phase-ramped elimination threshold $1673/10480$.

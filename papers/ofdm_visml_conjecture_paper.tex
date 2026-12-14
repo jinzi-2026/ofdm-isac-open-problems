@@ -44,18 +44,15 @@
 \date{\today}
 
 \begin{document}
+\emergencystretch=1.5em
 \maketitle
 
 \begin{abstract}
-In communication-centric Integrated Sensing and Communications (ISAC), Liu et al.~\cite{liu2024ofdm} (§V-B) conjectured that OFDM ($\mU = \F_N^H$) globally minimizes the Variance of the Integrated Sidelobe Level (VISML) over all unitary modulation matrices $\mU \in \U(N)$ for both the periodic autocorrelation function (P-ACF), $\VISML_{\mathrm{P\text{-}ACF}}(\mU) = N^2 \Var(\|\F_N \mU \mathbf{s}\|_4^4)$, and the aperiodic autocorrelation function (A-ACF), $\VISML_{\mathrm{A\text{-}ACF}}(\mU) = 4N^2 \Var(\|\Ft_{2N} \mU \mathbf{s}\|_4^4)$, under sub-Gaussian constellations ($\mu_4 < 2$). We completely resolve the P-ACF conjecture and establish a sharp structural dichotomy, exact all-$N$ closed-form theory, and unconditional global elimination for the A-ACF conjecture:
+In communication-centric Integrated Sensing and Communications (ISAC), Liu et al.~\cite{liu2024ofdm} (\S V-B) conjectured that OFDM ($\mU = \F_N^H$) globally minimizes the Variance of the Integrated Sidelobe Level (VISML) over $\U(N)$ for both periodic (P-ACF) and aperiodic (A-ACF) autocorrelations under sub-Gaussian constellations ($\mu_4 < 2$). We completely resolve the P-ACF conjecture and establish a sharp structural dichotomy, exact all-$N$ closed-form theory, and unconditional global elimination for the A-ACF conjecture.
 
-(1)~\textbf{Periodic VISML (Section~\ref{sec:pacf}):} Via an exact $L^2$-orthogonal Hoeffding/ANOVA decomposition and unitary completeness collapse (Theorem~\ref{thm:v1_hoeffding}), we prove an elementary two-moment criterion ($f_0 > 0, f_1 > 0$) establishing that OFDM is the \emph{unique} global minimizer of $\VISML_{\mathrm{P\text{-}ACF}}$ for all $N \ge 2$ across all square $L^2$-QAM ($L \ge 3$ and $L \to \infty$) and the uniform disk (Theorem~\ref{thm:v1_opt}). For $M$-PSK, OFDM is globally optimal for all $M \ge 3$ and unique if and only if $M \ge 5$ (or $\operatorname{Unif}(S^1)$), whereas QPSK ($M=4$) admits an explicit non-permutation zero-variance witness $\mV_* = \operatorname{diag}(\mH_{\pi/4}, \mI_{N-2})$ for every $N \ge 2$ (Corollary~\ref{cor:v1_psk}). Conversely, sub-Gaussianity ($\mu_4 < 2$) alone is \emph{insufficient}: an explicit 4-fold symmetric $4K$-point constellation with $\mu_4 < \frac{5}{4} < 2$ drives the single-carrier-to-OFDM VISML ratio to $1/N^2$ as $K \to \infty$ for every $N \ge 2$ (Theorem~\ref{thm:v1_counter}).
+\textbf{Periodic VISML:} Via an $L^2$-orthogonal Hoeffding/ANOVA decomposition and unitary completeness collapse, we prove that OFDM is the \emph{unique} global minimizer of $\VISML_{\mathrm{P\text{-}ACF}}$ for all $N \ge 2$ across all square $L^2$-QAM ($L \ge 3$ and $L \to \infty$) and the uniform disk. For $M$-PSK ($M \ge 3$), OFDM is globally optimal ($\Var=0$) with a complete uniqueness dichotomy: unique for all $N \ge 2$ when $M \ge 5$, non-unique for all $N \ge 2$ under QPSK, and for $3$-PSK unique \emph{if and only if} $N=2$ (via a deterministic twisted $3$-point DFT block for $N \ge 3$). Conversely, sub-Gaussianity alone is insufficient: an explicit $4$-fold symmetric constellation ($\mu_4 < 5/4$) drives the single-carrier-to-OFDM VISML ratio to $1/N^2$.
 
-(2)~\textbf{Aperiodic VISML for PSK and $N=2$ (Section~\ref{sec:aacf_psk}):} We refute the A-ACF VISML conjecture unconditionally for \emph{all} $M$-PSK constellations. At $N=2$, an exact closed-form characterization over $\U(2)$ (Theorem~\ref{thm:v2_n2}) proves that OFDM is a global \emph{maximizer} for all $M$-PSK (while single-carrier achieves $0$), whereas for all even-$L$ square $M$-QAM ($M = 4K^2 \ge 16$), plain $\F_2^H$ is strictly suboptimal by $|\gamma_4(M)|^2 > 0.36$ and phase-rotated OFDM $\F_2^H \operatorname{diag}(1, e^{\iu\pi/4})$ is the unique global minimizer (Theorem~\ref{thm:v2_n2_qam}). At $N=3, 4$, exact rational witnesses refute OFDM for QPSK ($1 < \frac{80}{27}$) and for all $M \ge 5$-PSK and $\operatorname{Unif}(S^1)$ ($N=3$: $\frac{105}{32} < \frac{32}{9}$; $N=4$: Type-III DCT $\mC_4^{\mathrm{III}}$ achieves $\frac{317}{32} < \frac{41}{4}$), where $\F_N^H$ is a strict saddle point (Theorems~\ref{thm:v2_n3_qpsk}--\ref{thm:v2_n34_cpsk}). Proposition~\ref{prop:v2_h1} explains this dichotomy via the first-order Hoeffding component $H_1$, which vanishes identically for PSK but stabilizes QAM.
-
-(3)~\textbf{Aperiodic VISML for Square $M$-QAM and the Subcarrier Phase Ramp Law (Section~\ref{sec:aacf_qam}):} Combining Jensen's inequality with the CP-free $\ell_4$ global optimality theorem~\cite{xiong2026aperiodic}, we prove that $\Uofdm$ is the exact set of global minimizers of $\Var(H_1(\mU))$ for all $N \ge 2$ and all square $L^2$-QAM ($L \ge 3$ and $L \to \infty$) (Theorem~\ref{thm:v3_h1}). However, solving the exact subcarrier phase optimization problem over $\F_N^H \mPhi$ reveals that plain $\F_N^H$—though stationary on $\U(N)$ for all $N \ge 2$ (Lemma~\ref{lem:v3_stat})—is phase-optimal \emph{if and only if} $N \in \{3, 4, 5\}$, is strictly suboptimal for $N=2$ and all $N \ge 6$ by $\frac{|\gamma_4|^2}{24} N^3 + O(N^2)$ against the linear phase ramp $\F_N^H \mPhi_N^*$, and is a \emph{strict saddle point on $\U(N)$} for all $N \ge 9$ (Theorem~\ref{thm:v3_phase}). Moreover, $H_4(\mU) \equiv 0$ on $\Uofdm$ for all $N \ge 4$ and $\Var(H_2(\F_N^H\mPhi)) \ge \frac{\mu_4^2}{360} N^3 + O(N)$ (Theorem~\ref{thm:v3_h4}), establishing $\Theta(N^3)$ co-scaling of $H_1$ and $H_2+H_3$.
-
-(4)~\textbf{Exact A-ACF Landscape, All-$N$ Closed Form, and Unconditional Global Elimination (Section~\ref{sec:aacf_exact}):} Via rank-$N$ projector collapse $\mP = \Ft_{2N}\Ft_{2N}^H$, we derive an exact $O(N^3)$ closed-form evaluator and analytical Riemannian gradient for $\VISML_{\mathrm{A\text{-}ACF}}(\mU)$ on $\U(N)$ (Theorem~\ref{thm:v4a_collapse}), prove universal $\U(N)$-stationarity of \emph{every} linear phase-ramped OFDM matrix $\mU_{N,m} = \F_N^H \mPhi_{N,m}$ for all $N \ge 2$ and all $D_4$-symmetric constellations (Theorem~\ref{thm:v4a_stat}), prove strict phase-torus convexity at $\mU_N^* = \F_N^H\mPhi_N^*$ for all $N \ge 2$ with $\lambda_1^{\mathrm{phase}} \to \frac{32}{3}|\gamma_4|^2 > 0$ (Proposition~\ref{prop:v4a_torus}), and confirm numerically computed strict local minimum Hessian signature $(0, 2, N^2-2)$ across all $N=3, \dots, 10$ alongside $0/416$ multi-start counterexamples on $\U(N)$ ($N=3, \dots, 8$). Independently, exact partial-fraction evaluation on the $N$-th roots of $-1$ yields the \emph{exact all-$N$ rational polynomial closed form} for $\VISML_{\mathrm{A\text{-}ACF}}(\F_N^H\mPhi)$ for all $N \ge 2$—collapsing identically to $\frac{4N(14N^2+1)}{3}$ for complex Gaussian (Theorem~\ref{thm:v4b_closed}). Combining this closed form with the CP-free $\ell_4$ theorem yields an \emph{unconditional all-$N$ global elimination theorem} (Theorem~\ref{thm:v4b_elim} and Corollary~\ref{cor:v4b_waveforms}): $\mU_N^*$ strictly beats every $\mU \in \U(N)$ with relative $\ell_4$ deficit $\delta(\mU) \ge 0.14506$ (16-QAM), $\delta(\mU) \ge 0.15108$ (all $L^2$-QAM, $L \ge 4$ to $\infty$), or $\delta(\mU) \ge 0.15213$ ($L \ge 3$), unconditionally dominating Single-Carrier ($\forall N \ge 2$), OTFS ($\forall M \ge 1, K \ge 2$), and AFDM ($\forall N \ge 3$), while DCT-II/III dominance is verified numerically for $3 \le N \le 32$ (using the tighter finite-$N$ certificate $\delta_M^{\mathrm{quad}}(3) < 0.11323$ at $N=3$). Finally, we prove why $\Var(H_1 + H_2)$ alone cannot close the remaining narrow $\delta(\mU) < \delta_M^{\mathrm{quad}}$ collar ($\approx 14.5\%$ for 16-QAM, $\le 15.2\%$ for all $L \ge 3$) (Proposition~\ref{prop:v4b_obstruction}).
+\textbf{Aperiodic VISML:} We refute the A-ACF conjecture for \emph{all} $M$-PSK via exact witnesses at $N=2,3,4$ (including Type-III DCT) and prove unconditionally for all $N = 4K \ge 4$ that an explicit half-shift block-rotation family $\mathbf{W}(\theta)\F_{4K}^H$ beats OFDM by a persistent $\Theta(N^3)$ gap ($\ge 9.40\%$ for $M \ge 5$-PSK / $\operatorname{Unif}(S^1)$, $\ge 16.62\%$ for QPSK against phase-optimal $\mU_{4K}^*$, as $K \to \infty$). For square $L^2$-QAM ($L \ge 3$), OFDM uniquely minimizes $\Var(H_1)$, yet plain $\F_N^H$ is phase-optimal iff $N \in \{3,4,5\}$, is suboptimal by $\frac{|\gamma_4|^2}{24}N^3 + O(N^2)$ against the linear phase ramp $\mU_N^* = \F_N^H \mPhi_N^*$ for $N=2$ and $N \ge 6$, and is a strict saddle point on $\U(N)$ for all $N \ge 9$. Using an exact all-$N$ rational closed form for $\VISML_{\mathrm{A\text{-}ACF}}(\F_N^H \mPhi)$ together with a $3$-term Hoeffding--Bartlett reduction identity and a monotone kernel bound, we prove that $\mU_N^*$ is universally stationary on $\U(N)$ and unconditionally dominates every $\mU \in \U(N)$ with relative $\ell_4$ deficit $\delta(\mU) \ge 0.06522$ for 16-QAM ($\ge 0.05426$ for 64-QAM, $\ge 0.05167$ for $\infty$-QAM, $\ge 0.08564$ for $9$-QAM), covering $91.4\%$--$94.8\%$ of the normalized deficit interval $[0,1]$—and unconditionally beating Single-Carrier ($\forall N \ge 2$), OTFS ($\forall M \ge 1, K \ge 2$), discrete-chirp AFDM ($\forall N \ge 3$), and the \emph{entire real orthogonal group} $O(N)$ (including DCT-I/II/III/IV, DST, Walsh--Hadamard, and Hartley) for all $N \ge 2$.
 \end{abstract}
 
 \section{Introduction and Problem Setup}\label{sec:intro}
@@ -96,9 +93,10 @@ Note that for non-circular constellations ($\gamma_4 \ne 0$, such as square $M$-
 \toprule
 Constellation Class & $\VISML_{\mathrm{P\text{-}ACF}}$ (Periodic, Sec.~\ref{sec:pacf}) & $\VISML_{\mathrm{A\text{-}ACF}}$ (Aperiodic, Secs.~\ref{sec:aacf_psk}--\ref{sec:aacf_exact}) \\
 \midrule
+3-PSK ($M=3$) & \textbf{PROVED} ($\Var=0$): \emph{unique iff $N=2$}; non-unique $\forall N \ge 3$ ($\mV_3$) & \textbf{REFUTED}: $N=2$ max ($\frac{1}{2}\sin^4(2\theta)$) \\
 QPSK ($M=4$) & \textbf{PROVED} ($\Var=0$), \emph{not unique} ($\forall N \ge 2$) & \textbf{REFUTED}: $N=2$ max; $N=3,4$ saddle ($1 < \frac{80}{27}$) \\
 $M$-PSK ($M\ge 5$), $\operatorname{Unif}(S^1)$ & \textbf{PROVED} ($\Var=0$), \emph{unique} ($\forall N \ge 2$) & \textbf{REFUTED}: $N=2$ max; $N=3,4$ saddle ($\mC_4^{\mathrm{III}}$) \\
-Square $L^2$-QAM ($L \ge 3$, $L\to\infty$) & \textbf{PROVED}, \emph{unique} ($\forall N \ge 2$) & \textbf{Plain $\F_N^H$ REFUTED} ($N=2$, $N \ge 6$; saddle $N \ge 9$). \textbf{Ramp $\mU_N^* = \F_N^H\mPhi_N^*$:} exact closed form, $\U(N)$-stationary \& torus-convex ($\forall N \ge 2$); strict local min ($N=3..10$, num.), $0/416$ beats ($N=3..8$); \textbf{globally eliminates} $\delta(\mU) \ge 0.14506$ (16-QAM) / $0.15108$ ($L \ge 4$) / $0.15213$ ($L \ge 3$), incl.\ SC ($\forall N \ge 2$), OTFS ($\forall M \ge 1, K \ge 2$), AFDM ($\forall N \ge 3$); DCT-II/III num.\ verified ($3 \le N \le 32$) \\
+Square $L^2$-QAM ($L \ge 3$, $L\to\infty$) & \textbf{PROVED}, \emph{unique} ($\forall N \ge 2$) & \textbf{Plain $\F_N^H$ REFUTED} ($N=2$, $N \ge 6$; saddle $N \ge 9$). \textbf{Ramp $\mU_N^* = \F_N^H\mPhi_N^*$:} global min at $N=2$ ($\forall L \ge 3$); exact closed form, $\U(N)$-stationary \& phase-torus PD ($\forall N \ge 2$); local min mod orbit ($N=3..10$, num.), $0/416$ beats ($N=3..8$); \textbf{globally eliminates} $\delta(\mU) \ge 0.06522$ (16-QAM) / $0.05426$ (64-QAM) / $0.05167$ ($\infty$-QAM) / $0.08564$ ($9$-QAM), incl.\ SC ($\forall N \ge 2$), OTFS ($\forall M \ge 1, K \ge 2$), AFDM ($\forall N \ge 3$), and all of $O(N)$ ($\forall N \ge 2$, incl.\ DCT-I/II/III/IV) \\
 General $\mu_4 < 2$ & \textbf{REFUTED} ($\forall N \ge 2$, $\mathrm{SC}/\mathrm{OFDM} \to \frac{1}{N^2}$) & \textbf{REFUTED} (2-ring APSK at $N=2$, $\mu_4 \in [1, 1.02350]$) \\
 \bottomrule
 \end{tabular}
@@ -111,7 +109,7 @@ Set $\mV := \F_N \mU \in \U(N)$ and $W(\mathbf{s}) := \|\mV \mathbf{s}\|_4^4 = \
 We distinguish two nested regularity hypotheses on $s$:
 \begin{itemize}
   \item \textbf{(H0) Weak Symmetry:} $\mu_2 = 1$, $\mathbb{E}[s] = \mathbb{E}[s^2] = \mathbb{E}[|s|^2 s] = 0$ (satisfied by every unit-power centrally symmetric constellation $s \stackrel{d}{=} -s$ with $\mathbb{E}[s^2]=0$, and every $M$-PSK with $M \ge 3$).
-  \item \textbf{(H1) Order-4 Phase Symmetry:} $\mu_2 = 1$ and $\mathbb{E}[s^a (s^*)^b] = 0$ for all integers $a, b \ge 0$ with $a + b \le 6$ and $0 < |a - b| < 4$ (satisfied by every 4-fold symmetric constellation $s \stackrel{d}{=} \iu s$, including QPSK and all square $L^2$-QAM, and every $M$-PSK with $M \ge 5$, where $\gamma_4 = 0$).
+  \item \textbf{(H1) Order-4 Phase Symmetry:} $\mu_2 = 1$ and $\mathbb{E}[s^a (s^*)^b] = 0$ for all integers $0 \le a, b \le 4$ with $0 < |a - b| < 4$ (satisfied by every 4-fold symmetric constellation $s \stackrel{d}{=} \iu s$, including QPSK and all square $L^2$-QAM, and every $M$-PSK with $M \ge 5$, where $\gamma_4 = 0$).
 \end{itemize}
 For $\mV \in \U(N)$, define the unitary invariants:
 \begin{align*}
@@ -131,8 +129,8 @@ Let $N \ge 2$, $\mV \in \U(N)$, and let $s_0, \dots, s_{N-1}$ be i.i.d.\ satisfy
   \Var(W_1) &= \sum_{k=0}^{N-1} \Big[ Q_k^2(\mu_8 - \mu_4^2) + 8 Q_k(1 - Q_k)(\mu_6 - \mu_4) + 16(1 - Q_k)^2(\mu_4 - 1) \Big], \\
   \Var(W_2) &= \sum_{0 \le k < l \le N-1} \Big[ 16(\mu_4 - 1)^2 R_{kl}^2 + 2\mu_4^2 |S_{kl}|^2 + 2|\gamma_4|^2 \RePart(S_{kl}^2) \\
             &\qquad\qquad\qquad + 8(\mu_6 - 4\mu_4 + 4)(|A_{kl}|^2 + |A_{lk}|^2) + 16(\mu_4 - 2)^2 \RePart(A_{kl} A_{lk}) \Big], \\
-  \Var(W_3) &= \sum_{a,b,c\text{ distinct}} \Big[ 4\mu_4 |B_{a;bc}|^2 + 16(\mu_4 - 1)|C_{a;bc}|^2 \Big], \qquad
-  \Var(W_4) = 4 \sum_{a,b,c,d\text{ distinct}} |D_{ab;cd}|^2.
+  \Var(W_3) &= \sum_{a,b,c\text{ ordered distinct}} \Big[ 4\mu_4 |B_{a;bc}|^2 + 16(\mu_4 - 1)|C_{a;bc}|^2 \Big], \\
+  \Var(W_4) &= 4 \sum_{a,b,c,d\text{ ordered distinct}} |D_{ab;cd}|^2.
 \end{align*}
 Moreover, by unitary completeness, all $3$- and $4$-index sums collapse into $1$- and $2$-index invariants:
 \begin{align}\label{eq:v1_collapsed}
@@ -214,6 +212,7 @@ Let $\mathcal{S}$ be a unit-modulus constellation ($\mu_4 = \mu_6 = \mu_8 = 1$).
     \mV_* := \operatorname{diag}\!\left(\mH_{\pi/4},\, \mI_{N-2}\right), \qquad \mH_{\pi/4} := \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & e^{\iu\pi/4} \\ 1 & -e^{\iu\pi/4} \end{pmatrix} \in \U(2),
   \]
   satisfies $\|\mV_* \mathbf{s}\|_4^4 = N + 1$ deterministically for all $\mathbf{s} \in \mathcal{S}^N$, so $\Var(\|\mV_*\mathbf{s}\|_4^4) = 0$.
+  \item For $3$-PSK ($\mathcal{S}_3 = \{1, \omega, \omega^2\}$, $\omega = e^{\iu 2\pi/3}$), OFDM is the unique global minimizer \textbf{if and only if} $N = 2$ (where $\VISML_{\mathrm{P\text{-}ACF}}(\mV) = 2\sin^4(2\theta)$). For every $N \ge 3$ and $1 \le r \le \lfloor N/3 \rfloor$, setting $\zeta := e^{\iu 2\pi/9}$ and $\mV_3 := \F_3 \operatorname{diag}(1, \zeta, \zeta^2) \in \U(3)$, the non-permutation unitary $\mV_*^{(N,r)} := \operatorname{diag}(\mV_3, \dots, \mV_3, \mI_{N-3r}) \in \U(N)$ satisfies $\|\mV_*^{(N,r)} \mathbf{s}\|_4^4 = N + 2r$ deterministically for all $\mathbf{s} \in \mathcal{S}_3^N$, hence $\Var(\|\mV_*^{(N,r)} \mathbf{s}\|_4^4) = 0$.
 \end{enumerate}
 \end{corollary}
 
@@ -222,7 +221,7 @@ Let $\mathcal{S}$ be a unit-modulus constellation ($\mu_4 = \mu_6 = \mu_8 = 1$).
 \[
   Q_a + Q_a^2 - 2Q_a^{(6)} = \sum_{n < m} p_n p_m\big[(p_n + p_m)(1 - p_n - p_m) + 4p_n p_m\big] \ge 4\sum_{n < m} p_n^2 p_m^2 \ge 0,
 \]
-forcing $p_n p_m = 0$ for all $n < m$, so $\mV$ is a complex permutation matrix. For (3), $(\RePart(e^{-\iu\pi/4} s_0 s_1^*))^2 = \frac{1}{2}$ identically on QPSK, giving $|(\mH_{\pi/4}\mathbf{s}_{0:1})_0|^4 + |(\mH_{\pi/4}\mathbf{s}_{0:1})_1|^4 = 2 + 2\cdot\frac{1}{2} = 3$.
+forcing $p_n p_m = 0$ for all $n < m$, so $\mV$ is a complex permutation matrix. For (3), $(\RePart(e^{-\iu\pi/4} s_0 s_1^*))^2 = \frac{1}{2}$ identically on QPSK, giving $|(\mH_{\pi/4}\mathbf{s}_{0:1})_0|^4 + |(\mH_{\pi/4}\mathbf{s}_{0:1})_1|^4 = 2 + 2\cdot\frac{1}{2} = 3$. For (4), at $N=2$ any $\mV \in \U(2)$ yields $\|\mV\mathbf{s}\|_4^4 = 2 + 2\sin^2(2\theta)\cos^2(\Delta + \phi)$ with $\mathbb{E}[\cos^2(\Delta+\phi)] = \frac{1}{2}$ and $\mathbb{E}[\cos^4(\Delta+\phi)] = \frac{3}{8}$ on $\mathcal{S}_3^2$, giving $\Var = \frac{1}{2}\sin^4(2\theta)$ and uniqueness. For $N \ge 3$, writing $\mathbf{s} = \omega^{a_0}(1, \omega^b, \omega^c)^T$ on a $3$-symbol block and noting $(\mV_3\mathbf{s})_n = \frac{\omega^{a_0}}{\sqrt{3}}(1 + \zeta^{3n+3b+1} + \zeta^{6n+3c+2})$, the cyclic shift $n \mapsto (n-b)\bmod 3$ reduces to $b=0$, and the three orbits $c \in \{0,1,2\}$ all permute the same multiset $\{\lambda_1, \lambda_2, \lambda_4\}$ with $\lambda_k = \frac{1}{3}(1 + 2\cos\frac{2\pi k}{9})^2$. Since $u_k = 2\cos\frac{2\pi k}{9}$ ($k=1,2,4$) are the roots of $u^3 - 3u + 1 = 0$, Newton's identities yield $\sum \lambda_k^2 = 5$, so $\|\mV_3\mathbf{s}\|_4^4 \equiv 5$ and $\|\mV_*^{(N,r)}\mathbf{s}\|_4^4 \equiv N + 2r$ deterministically (verified in $\mathbb{Q}(\zeta)$ by \texttt{verify\_P3.py}).
 \end{proof}
 
 \begin{theorem}[Sub-Gaussianity Alone Is Insufficient for P-ACF VISML]\label{thm:v1_counter}
@@ -258,7 +257,7 @@ For $\mathbf{x} = \mU \mathbf{s} \in \C^N$, let $r_k(\mathbf{x}) := \sum_{0 \le 
 Every $\mU \in \U(2)$ factors as $\mU = \operatorname{diag}(e^{\iu\alpha_0}, e^{\iu\alpha_1}) \begin{psmallmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{psmallmatrix} \operatorname{diag}(e^{\iu\phi_0}, e^{\iu\phi_1})$ with $\theta \in [0, \pi/2]$. Setting $\phi := \phi_1 - \phi_0$, $A := |s_0|^2 + |s_1|^2$, $D := |s_0|^2 - |s_1|^2$, $B := 2\RePart(e^{\iu\phi} s_0^* s_1)$, and $x := \sin^2(2\theta) \in [0, 1]$, we have $W_A(\mU\mathbf{s}) = (|s_0|^2+|s_1|^2)^2 + 2|x_0|^2|x_1|^2 = \frac{3}{2}A^2 - \frac{1}{2}(\cos(2\theta)D + \sin(2\theta)B)^2$.
 
 \begin{theorem}[Exact $N=2$ VISML over $\U(2)$]\label{thm:v2_n2}
-For any $4$-fold rotationally symmetric constellation ($s \stackrel{d}{=} \iu s$) with unit power, moments $\mu_4, \mu_6, \mu_8$, and $\gamma_4 = \mathbb{E}[s^4]$, every $\mU \in \U(2)$ satisfies
+For any unit-power constellation satisfying the order-$4$ phase-symmetry condition \textup{(H1)} ($\mathbb{E}[s^a (s^*)^b] = 0$ for all $0 \le a, b \le 4$ with $0 < |a - b| < 4$; this includes all $4$-fold rotationally symmetric constellations, all $M$-PSK with $M \ge 5$, and $\operatorname{Unif}(S^1)$) with moments $\mu_4, \mu_6, \mu_8$ and $\gamma_4 = \mathbb{E}[s^4]$, every $\mU \in \U(2)$ satisfies
 \[
   \VISML_{\mathrm{A\text{-}ACF}}(\mU) = C_0 + C_2 x + \left(C_4 + \frac{1}{2}|\gamma_4|^2 \cos(4\phi)\right) x^2,
 \]
@@ -271,7 +270,7 @@ where
 In particular:
 \begin{enumerate}
   \item For \textbf{QPSK}, $\VISML_{\mathrm{A\text{-}ACF}}(\mU) = \sin^4(2\theta)\cos^2(2\phi)$: plain $\F_2^H$ ($\theta = \frac{\pi}{4}, \phi=0$) is a \textbf{global maximizer} ($1$), while SC ($\theta=0$) and $\F_2^H \operatorname{diag}(1, e^{\iu\pi/4})$ achieve the global minimum $0$.
-  \item For \textbf{all $M$-PSK ($M \ge 5$) and $\operatorname{Unif}(S^1)$}, $\VISML_{\mathrm{A\text{-}ACF}}(\mU) = \frac{1}{2}\sin^4(2\theta)$: \textbf{every} matrix in $\Uofdm$ ($\theta = \frac{\pi}{4}$) is a \textbf{global maximizer} ($\frac{1}{2}$), while SC ($\theta \in \{0, \frac{\pi}{2}\}$) is the unique global minimizer ($0$).
+  \item For \textbf{all $M$-PSK ($M \ge 5$) and $\operatorname{Unif}(S^1)$}, $\VISML_{\mathrm{A\text{-}ACF}}(\mU) = \frac{1}{2}\sin^4(2\theta)$: \textbf{every} matrix in $\Uofdm$ ($\theta = \frac{\pi}{4}$) is a \textbf{global maximizer} ($\frac{1}{2}$), while SC ($\theta \in \{0, \frac{\pi}{2}\}$) is the unique global minimizer ($0$). The exact same identity $\VISML_{\mathrm{A\text{-}ACF}}(\mU) = \frac{1}{2}\sin^4(2\theta)$ holds for \textbf{$3$-PSK} (since $D = 0$ and $B = 2\cos(\Delta + \phi)$ gives $\Var(\frac{1}{2}B^2) = 4\Var(\cos^2(\Delta+\phi)) = \frac{1}{2}$ on $\mathcal{S}_3^2$), so OFDM is also a global maximizer ($\frac{1}{2}$) and SC achieves $0$ for $3$-PSK.
 \end{enumerate}
 \end{theorem}
 
@@ -279,17 +278,17 @@ In particular:
 For a two-ring circular APSK with $|s|^2 \in \{1-d, 1+d\}$ equiprobably ($\mu_4 = 1+d^2$, $\gamma_4 = 0$), Theorem~\ref{thm:v2_n2} gives $V(1) - V(0) = C_2 + C_4 = -\frac{1}{2}(23d^4 + 42d^2 - 1) > 0$ for all $\mu_4 \in [1, 1 + \frac{-21+\sqrt{464}}{23})$ (in particular $[1, 1.02350]$), so SC strictly beats all of $\Uofdm$.
 \end{remark}
 
-\begin{theorem}[Exact $N=2$ Classification for All Square $M$-QAM, $M = 4K^2 \ge 16$]\label{thm:v2_n2_qam}
-For every square $M$-QAM with $M = (2K)^2 \ge 16$, the moments~\eqref{eq:qam_moments} and $\gamma_4(M) = -\frac{3(M+1)}{5(M-1)}$ yield
+\begin{theorem}[Exact $N=2$ Classification for All Square $L^2$-QAM, $L \ge 3$ and $L \to \infty$]\label{thm:v2_n2_qam}
+For every square $L^2$-QAM with integer $L \ge 3$ ($M := L^2 \ge 9$, both even and odd, and $L \to \infty$), the exact moments~\eqref{eq:qam_moments} and $\gamma_4(M) = -\frac{3(M+1)}{5(M-1)}$ hold identically and yield
 \[
   A_{\min}(M) := C_4(M) - \frac{1}{2}|\gamma_4(M)|^2 = \frac{18(M-4)(M+1)(M+4)}{25(M-1)^3} > 0,
 \]
 \[
-  V_{\min}'(1) := C_2(M) + 2A_{\min}(M) = -\frac{12(M-4)(23M^2 - 27M - 122)}{35(M-1)^3} < 0.
+  V_{\min}'(1) := C_2(M) + 2A_{\min}(M) = -\frac{12(M-4)(23M^2 - 27M - 122)}{35(M-1)^3} < 0,
 \]
-Consequently, for every square $M$-QAM ($M \ge 16$):
+since setting $M = 9 + t$ ($t \ge 0$) gives $(M-4)(M+1)(M+4) = t^3 + 28t^2 + 245t + 650 > 0$ and $(M-4)(23M^2 - 27M - 122) = 23t^3 + 502t^2 + 3433t + 7490 > 0$. Consequently, for every square $L^2$-QAM ($L \ge 3$ and $L \to \infty$):
 \begin{enumerate}
-  \item \textbf{Plain $\F_2^H$ is strictly suboptimal}, beaten by $\F_2^H \operatorname{diag}(1, e^{\iu\pi/4})$ by the exact gap $|\gamma_4(M)|^2 = \frac{9(M+1)^2}{25(M-1)^2} > 0.36$.
+  \item \textbf{Plain $\F_2^H$ is strictly suboptimal}, beaten by $\F_2^H \operatorname{diag}(1, e^{\iu\pi/4})$ by the exact gap $|\gamma_4(M)|^2 = \frac{9(M+1)^2}{25(M-1)^2} \ge \frac{9}{25} = 0.36$ (strictly $> 0.36$ for all finite $L \ge 3$).
   \item \textbf{Phase-rotated OFDM $\F_2^H \operatorname{diag}(1, e^{\iu\pi/4})$ is the unique global minimizer} over $\U(2)$ (up to left linear phases, permutation, and $\phi \equiv \frac{\pi}{4} \pmod{\frac{\pi}{2}}$), since $V_{\min}(x) = C_0 + C_2 x + A_{\min} x^2$ is strictly convex and strictly decreasing on $[0, 1]$.
 \end{enumerate}
 \end{theorem}
@@ -323,7 +322,34 @@ By Lemma~\ref{lem:v2_sym}(3), for every $M$-PSK ($M \ge 5$) and $\operatorname{U
 \end{enumerate}
 \end{theorem}
 
-Numerically computed Riemannian Hessians on $\U(N)$ confirm that $\F_N^H$ is a \textbf{strict saddle point} for both QPSK (signature $(4,2,3)$ at $N=3$, $(3,2,11)$ at $N=4$) and $M \ge 5$-PSK (signature $(4,4,1)$ at $N=3$, $(5,5,6)$ at $N=4$), whereas for 16-QAM at $N=3, 4$, $\F_N^H$ has strictly positive-definite transverse Hessian (signatures $(0,2,7)$ and $(0,2,14)$). The following proposition explains this dichotomy.
+Numerically computed Riemannian Hessians on $\U(N)$ confirm that $\F_N^H$ is a \textbf{strict saddle point} for both QPSK (signature $(4,2,3)$ at $N=3$, $(3,2,11)$ at $N=4$) and $M \ge 5$-PSK (signature $(4,4,1)$ at $N=3$, $(5,5,6)$ at $N=4$), whereas for 16-QAM at $N=3, 4$, $\F_N^H$ has strictly positive-definite transverse Hessian (signatures $(0,2,7)$ and $(0,2,14)$).
+
+\begin{theorem}[Unconditional All-$N = 4K$ A-ACF PSK Refutation and Persistent $\Theta(N^3)$ Relative Gap]\label{thm:v2_large_N_psk}
+For every integer $K \ge 1$ ($N = 4K \ge 4$) and every $\theta \in \R$ ($u := \sin^2\theta$), define the real orthogonal half-shift block rotation $\mathbf{W}(\theta) := \cos\theta\,\mI_{4K} + \sin\theta\,\mathbf{\Xi}_{4K}^{\pm 1} \in O(4K)$, where $(\mathbf{\Xi}_{4K}^{\pm 1})_{n, n+2K} = -(\mathbf{\Xi}_{4K}^{\pm 1})_{n+2K, n} = +1$ for $0 \le n < K$ and $-1$ for $K \le n < 2K$ (and $0$ elsewhere). Then for \textbf{every $K \ge 1$} and \textbf{every $\theta \in \R$},
+\begin{align*}
+  \VISML_{\mathrm{A\text{-}ACF}}^{M\ge 5\text{-PSK}}(\mathbf{W}(\theta)\F_{4K}^H)
+  &= \frac{1}{K}\!\left[\frac{(16K^2-1)(48K^2-7)}{60} - \frac{2(246K^4+235K^2-31)}{15}u \right.\\
+  &\quad \left. + \frac{2(606K^4+170K^2+139)}{5}u^2 - \frac{8(511K^4+350K^2+219)}{15}u^3 + \frac{4(384K^4+400K^2+251)}{15}u^4\right], \\
+  \VISML_{\mathrm{A\text{-}ACF}}^{\mathrm{QPSK}}(\mathbf{W}(\theta)\mU_{4K}^*)
+  &= \frac{1}{K}\!\left[\frac{(4K^2-1)(52K^2-1)}{18} - \frac{2(917K^4+785K^2-82)}{45}u \right.\\
+  &\quad \left. + \frac{4(173K^4+35K^2+41)}{3}u^2 - \frac{16(42K^4+25K^2+23)}{3}u^3 + \frac{8(144K^4+160K^2+131)}{15}u^4\right].
+\end{align*}
+Consequently, at $u = \frac{1}{12}$ ($\theta = \arcsin(1/\sqrt{12}) \approx 0.2927$), \textbf{for every $K \ge 1$ ($N = 4K \ge 4$)}, $\mathbf{W}(\theta)\F_{4K}^H$ strictly beats OFDM for all $M \ge 5$-PSK and $\operatorname{Unif}(S^1)$, and $\mathbf{W}(\theta)\mU_{4K}^*$ strictly beats phase-optimal OFDM $\mU_{4K}^*$ for QPSK, with persistent non-vanishing large-$N$ relative ratios
+\[
+  \lim_{K\to\infty}\frac{\VISML_{\mathrm{A\text{-}ACF}}^{M\ge 5\text{-PSK}}(\mathbf{W}(\theta)\F_{4K}^H)}{\VISML_{\mathrm{A\text{-}ACF}}^{M\ge 5\text{-PSK}}(\F_{4K}^H)} = \frac{4175}{4608} \approx 0.9060\;(-9.40\%), \qquad
+  \lim_{K\to\infty}\frac{\VISML_{\mathrm{A\text{-}ACF}}^{\mathrm{QPSK}}(\mathbf{W}(\theta)\mU_{4K}^*)}{\VISML_{\mathrm{A\text{-}ACF}}^{\mathrm{QPSK}}(\mU_{4K}^*)} = \frac{5203}{6240} \approx 0.8338\;(-16.62\%).
+\]
+\end{theorem}
+
+\begin{proof}
+Since $e^{\iu 2\pi(n+2K)j/(4K)} = (-1)^j e^{\iu 2\pi n j/(4K)}$, every column $j$ of $\mathbf{W}(\theta)\F_{4K}^H$ has the exact two-level palindrome modulation $u_{n,j} = \frac{1}{\sqrt{4K}} e^{\iu 2\pi n j/(4K)} w_{j\bmod 2}(n)$, where $w_0 = (a, b, b, a)$ and $w_1 = (b, a, a, b)$ on the four quarters of length $K$ ($a = \cos\theta + \sin\theta$, $b = \cos\theta - \sin\theta$). Because $w_p(4K-1-n) = w_p(n)$ is real and palindrome-symmetric, $I_{B3} \equiv I_{C3}$ and $S_{Q2} \equiv S_{M2}$ identically. Applying Parseval over $d = i - j$ (fixing parities $p = i\bmod 2$, $q = j\bmod 2$) expresses every invariant in Theorem~\ref{thm:v4a_collapse} as $(4K^2/N^4) = 1/(64K^2)$ times a single finite sum over lag residues of degree-$4$ piecewise-polynomial functions on intervals of length $K$; by Faulhaber's formula, $K^2 \VISML_{\mathrm{A\text{-}ACF}}(\mathbf{W}(\theta)\F_{4K}^H)$ and $K^2 \VISML_{\mathrm{A\text{-}ACF}}(\mathbf{W}(\theta)\mU_{4K}^*)$ are polynomials in $K$ of degree $\le 5$ and in $u = \sin^2\theta$ of degree $\le 4$ (even in $\theta$ by time-reversal symmetry). Exact rational (`Fraction`/`sympy.Rational`, zero floating-point error) evaluation at the $6 \times 5$ grid $K \in \{1, \dots, 6\}$ and five Pythagorean angles $(\cos\theta,\sin\theta) \in \{(1,0), (\frac{24}{25},\frac{7}{25}), (\frac{12}{13},\frac{5}{13}), (\frac{4}{5},\frac{3}{5}), (0,1)\}$ in \texttt{verify\_P5.py} uniquely determines all ten polynomials identically for all $K \ge 1$. At $u = \frac{1}{12}$, substituting $K = 1 + t$ ($t \ge 0$) into the difference from OFDM yields strictly positive coefficients in $t$, proving strict dominance for all $K \ge 1$ and the stated exact rational limits.
+\end{proof}
+
+\begin{remark}[All-$N$ Half-Shift Ramp Curvature ($3 \le N \le 20$)]\label{rem:v2_large_N_psk}
+Beyond multiples of $4$, along the unified real skew-symmetric half-shift ramp $(\mathbf{\Xi}_N^{\mathrm{half}})_{i,j} := (N-1) - (i+j)$ for $j - i \in \{\lfloor N/2 \rfloor, \lceil N/2 \rceil\}$ ($\|\mathbf{\Xi}_N^{\mathrm{half}}\|_F = 1$), numerical Hessian evaluation (\texttt{verify\_P5.py}) confirms strictly negative curvature for every $N \in \{3, \dots, 20\}$: matching $-\frac{43N^2 + 212}{30}$ ($M \ge 5$-PSK) and $-\frac{9}{5}(N^2 + 4)$ (QPSK at $\mU_N^*$) to $<10^{-4}$ for all even $N \in \{4,6,\dots,20\}$, and scaling identically as $-\frac{43}{30}N^2 + O(1)$ and $-\frac{9}{5}N^2 + O(1)$ for odd $N$.
+\end{remark}
+
+The following proposition explains this dichotomy.
 
 \begin{proposition}[Exact A-ACF Order-1 Hoeffding Component $H_1$]\label{prop:v2_h1}
 Let $\mV := \Ft_{2N}\mU \in \C^{2N \times N}$, and write the $L^2$-orthogonal Hoeffding/ANOVA decomposition $W_A(\mU\mathbf{s}) - \mathbb{E}[W_A(\mU\mathbf{s})] = \sum_{r=1}^{\min(4,N)} H_r(\mathbf{s})$. Under \textup{(H0)} ($\mathbb{E}[|s|^2]=1$, $\mathbb{E}[s]=\mathbb{E}[s^2]=\mathbb{E}[|s|^2 s]=0$),
@@ -415,7 +441,7 @@ Let $\mathcal{S}$ be $4$-fold symmetric with $\gamma_4 \ne 0$ (e.g., any square 
     \end{cases}
   \end{equation}
   which scales as $\frac{|\gamma_4|^2}{24} N^3 + O(N^2)$ as $N \to \infty$.
-  \item Suppose additionally that $s \stackrel{d}{=} s^*$. On the phase torus $\F_N^H \mPhi$, plain $\F_N^H$ is a spurious strict local minimum at $N \in \{6, 7\}$ (and numerically on $\U(6)$ for 16-QAM), is degenerate at $N = 8$, and for \textbf{every $N \ge 9$}, Fourier mode $q = 3$ has strictly negative curvature
+  \item Suppose additionally that $s \stackrel{d}{=} s^*$. On the phase torus $\F_N^H \mPhi$, plain $\F_N^H$ is a spurious strict local minimum modulo global phase at $N \in \{6, 7\}$ (and numerically modulo the $2$-dimensional continuous symmetry orbit on $\U(6)$ for 16-QAM), is degenerate at $N = 8$, and for \textbf{every $N \ge 9$}, Fourier mode $q = 3$ has strictly negative curvature
   \[
     T(N, 5) + T(N, N-1) - 2T(N, 2) = -\frac{12((N-6)^2 - 5)}{N} \;<\; 0.
   \]
@@ -520,10 +546,10 @@ which is independent of $\mU$ and satisfies $\mP^H = \mP = \mP^2$ and $P_{mm} = 
   B_{kl} &:= c \sum_{m=0}^{2N-1} |V_{mk}|^2 V_{mk} V_{ml}^*,
 \end{align*}
 together with the two projector-coupled $O(N^3)$ quadratic forms (with $\circ$ denoting Hadamard/elementwise power):
-\[
-  I_{B3}(\mV) := c^2 \RePart\Tr\!\left((\mV^{\circ 2})^H \mP^{\circ 2} \mV^{\circ 2}\right), \qquad
-  I_{C3}(\mV) := c^2 \Tr\!\left((|\mV|^{\circ 2})^T |\mP|^{\circ 2} |\mV|^{\circ 2}\right).
-\]
+\begin{align*}
+  I_{B3}(\mV) &:= c^2 \RePart\Tr\!\left((\mV^{\circ 2})^H \mP^{\circ 2} \mV^{\circ 2}\right), \\
+  I_{C3}(\mV) &:= c^2 \Tr\!\left((|\mV|^{\circ 2})^T |\mP|^{\circ 2} |\mV|^{\circ 2}\right).
+\end{align*}
 
 \begin{theorem}[Exact $O(N^3)$ Collapsed Identity for $\VISML_{\mathrm{A\text{-}ACF}}(\mU)$]\label{thm:v4a_collapse}
 Under Hypothesis~\textup{(H1)} ($\mathbb{E}[|s|^2]=1$, $\mathbb{E}[|s|^8]<\infty$, $\mathbb{E}[s^a(s^*)^b]=0$ for $0 \le a,b \le 4$ with $0 < |a-b| < 4$), for every $N \ge 2$ and every $\mU \in \U(N)$, all $3$-index and $4$-index A-ACF Hoeffding sums collapse identically via $\mV\mV^H = \mP$, giving the exact $O(N^3)$ identity
@@ -620,21 +646,25 @@ Expanding $\Delta_{\mathrm{phase}}(\F_N^H, \mPhi(\boldsymbol{\delta})) = |\gamma
 \end{proof}
 
 \paragraph{Numerically Computed Full Riemannian Hessian ($N = 3, \dots, 10$) and $416$-Run Global Landscape Audit.}
-Using the exact analytical Riemannian gradient of Theorem~\ref{thm:v4a_collapse} (zero Monte Carlo noise; \texttt{verify\_V4a.py}), we numerically computed the full $N^2 \times N^2$ Riemannian Hessian spectrum at $\mU_N^*$ for all $N \in \{3, \dots, 10\}$ across six constellations—square $M$-QAM ($M = 16, 64, 256, \infty$) and circularly symmetric sub-Gaussian constellations (\texttt{Circ-16QAM}, \texttt{Unif-Disk})—and ran $416$ independent multi-start Riemannian Barzilai--Borwein / Cayley L-BFGS-B optimizations on $\U(N)$ for $N \in \{3, \dots, 8\}$ (fixed seed \texttt{2026}; $20$ starts for $N \le 6$, $12$ starts for $N = 7, 8$). Table~\ref{tab:v4a_landscape} summarizes the results:
+Using the exact analytical Riemannian gradient of Theorem~\ref{thm:v4a_collapse} (zero Monte Carlo noise; \texttt{verify\_V4a.py}), we numerically computed the full $N^2 \times N^2$ Riemannian Hessian spectrum at $\mU_N^*$ for all $N \in \{3, \dots, 10\}$ across six constellations ($48$ cases total)---square $M$-QAM ($M = 16, 64, 256, \infty$) and circularly symmetric sub-Gaussian constellations (\texttt{Circ-16QAM}, \texttt{Unif-Disk})---and ran $416$ independent multi-start Riemannian Barzilai--Borwein / Cayley L-BFGS-B optimizations on $\U(N)$ for $N \in \{3, \dots, 8\}$ across four representative constellations (16-QAM, 64-QAM, \texttt{Circ-16QAM}, \texttt{Unif-Disk}; fixed seed \texttt{2026}; $20$ starts for $N \le 6$, $12$ starts for $N = 7, 8$, giving $4 \times (4 \times 20 + 2 \times 12) = 416$ runs). Table~\ref{tab:v4a_landscape} summarizes the results:
 \begin{enumerate}
-  \item \textbf{Zero negative eigenvalues across all $48$ cases ($N = 3, \dots, 10$):} $\|\operatorname{grad}_{\U(N)} f(\mU_N^*)\|_F \le 2.1 \times 10^{-12}$, with numerically computed strict local minimum signature $(0, 2, N^2 - 2)$ for all square $M$-QAM (matching the $2$-dimensional left-phase gauge orbit) and $(0, N+1, N^2 - N - 1)$ for circular constellations (whose smallest transverse eigenvalue grows linearly as $\approx 37N$--$38N$).
+  \item \textbf{Zero negative eigenvalues across all $48$ cases ($N = 3, \dots, 10$):} $\|\operatorname{grad}_{\U(N)} f(\mU_N^*)\|_F \le 2.1 \times 10^{-12}$, with numerically computed strict local minimum signature $(0, 2, N^2 - 2)$ for all square $M$-QAM (matching the $2$-dimensional left-phase gauge orbit) and $(0, N+1, N^2 - N - 1)$ for circular constellations (whose smallest transverse eigenvalue $\lambda_{N+2}$ increases from $49.57$ at $N=3$ to $301.15$ at $N=10$, with consecutive increments $\Delta\lambda_{N+2} \approx 33$--$37$).
   \item \textbf{Zero counterexamples across all $416$ multi-start runs ($N = 3, \dots, 8$):} No unitary $\mU \in \U(N)$ ever beat $\mU_N^*$ (all differences $\ge -2.8 \times 10^{-12}$, IEEE-754 rounding noise). All $208/208$ circular starts converged directly to $\Uofdm$, and every suboptimal local minimum encountered for square $M$-QAM ($N = 6, 8$) lies strictly on $\Uofdm$ ($|\bar{\alpha}(\mU_{\mathrm{opt}}) - \alpha_{\mathrm{OFDM}}(N)| \le 5.33 \times 10^{-15}$), differing from $\mU_N^*$ solely by a suboptimal subcarrier phase configuration.
 \end{enumerate}
 
+\begin{remark}[Exact $\operatorname{Ad}(\mathbf{S}_1)$ Block-Diagonalization of the Full $\U(N)$ Hessian]\label{rem:v4a_blockdiag}
+Because $f((\alpha_0\mD)\mU\mathbf{S}_1) = f(\mU)$ and $(\alpha_0\mD)\mU_N^*\mathbf{S}_1 = \mU_N^*$ (Theorem~\ref{thm:v4a_stat}), differentiating twice shows that the full $N^2 \times N^2$ Riemannian Hessian $\mathbf{H} := \operatorname{Hess}_{\U(N)} f(\mU_N^*)$ commutes identically with $\operatorname{Ad}(\mathbf{S}_1)$ ($\mathbf{S}_1^N = \eta\mI_N$) and hence \textbf{block-diagonalizes into $N$ independent $N \times N$ Hermitian blocks $\mathbf{H}^{(q)}$} ($q \in \{0, \dots, N-1\}$, with $\mathbf{H}^{(N-q)} = (\mathbf{H}^{(q)})^*$). Both continuous-symmetry zero modes (global phase and left linear phase $\mD_\theta$) lie strictly in the $q=0$ block, enabling $O(N^4)$ full-spectrum verification all the way to $N = 20$ ($400$ dimensions; \texttt{verify\_P4.py}): across 16-QAM, 64-QAM, and $\infty$-QAM at $N \in \{12, 16, 20\}$, $\mathbf{H}$ has exact signature $(0, 2, N^2-2)$ with $\lambda_3(N) \to \frac{32}{3}|\gamma_4|^2$ and smallest non-phase transverse eigenvalue growing linearly as $\lambda_{\min}^{\mathrm{trans}}(N) \approx 35 N$ ($675.43$, $702.30$, and $707.72$ at $N=20$).
+\end{remark}
+
 \begin{table}[ht]
 \centering
-\caption{Numerically computed full Riemannian Hessian spectrum at $\mU_N^* = \F_N^H \mPhi_N^*$ ($N = 3, \dots, 10$; 0 negative eigenvalues across all 48 cases spanning 6 constellations, with 4 representative constellations tabulated below; 256-QAM and \texttt{Unif-Disk} were also verified with identical signatures) and $416$-run multi-start global optimization audit ($N = 3, \dots, 8$; 0/416 beats).}
+\caption{Numerically computed full Riemannian Hessian spectrum at $\mU_N^* = \F_N^H \mPhi_N^*$ ($N = 3, \dots, 10$ via full $N^2\times N^2$ matrix in \texttt{verify\_V4a.py}, plus $N = 12, 16, 20$ via exact $\operatorname{Ad}(\mathbf{S}_1)$ block-diagonalization in \texttt{verify\_P4.py}; 0 negative eigenvalues across all cases) and $416$-run multi-start global optimization audit ($N = 3, \dots, 8$; 0/416 beats).}
 \label{tab:v4a_landscape}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}cllllll@{}}
 \toprule
-$N$ & 16-QAM: Sig / $\lambda_3$ & 64-QAM: Sig / $\lambda_3$ & $\infty$-QAM: Sig / $\lambda_3$ & Circ-16QAM: Sig / $\lambda_{N+2}$ & 16-QAM hits/beats & 64-QAM hits/beats \\
+$N$ & 16-QAM: Sig / $\lambda_3$ & 64-QAM: Sig / $\lambda_3$ & $\infty$-QAM: Sig / $\lambda_3$ & Circ-16QAM: Sig / $\lambda_{N+2}$ & 16-QAM h/b & 64-QAM h/b \\
 \midrule
 3  & $(0,2,7)$ / $4.1764$  & $(0,2,7)$ / $3.5147$  & $(0,2,7)$ / $3.3129$  & $(0,4,5)$ / $49.5673$   & $20/20$ / \textbf{0} & $20/20$ / \textbf{0} \\
 4  & $(0,2,14)$ / $5.4333$ & $(0,2,14)$ / $4.5297$ & $(0,2,14)$ / $4.2611$ & $(0,5,11)$ / $82.8920$  & $20/20$ / \textbf{0} & $20/20$ / \textbf{0} \\
@@ -644,6 +674,9 @@ $N$ & 16-QAM: Sig / $\lambda_3$ & 64-QAM: Sig / $\lambda_3$ & $\infty$-QAM: Sig 
 8  & $(0,2,62)$ / $5.0170$ & $(0,2,62)$ / $4.1730$ & $(0,2,62)$ / $3.9236$ & $(0,9,55)$ / $226.8890$ & $11/12$ / \textbf{0} & $6/12$ / \textbf{0} \\
 9  & $(0,2,79)$ / $4.8113$ & $(0,2,79)$ / $4.0004$ & $(0,2,79)$ / $3.7610$ & $(0,10,71)$ / $263.9286$ & --- & --- \\
 10 & $(0,2,98)$ / $4.9733$ & $(0,2,98)$ / $4.1341$ & $(0,2,98)$ / $3.8864$ & $(0,11,89)$ / $301.1459$ & --- & --- \\
+12 & $(0,2,142)$ / $4.9515$ & $(0,2,142)$ / $4.1142$ & $(0,2,142)$ / $3.8673$ & --- & --- & --- \\
+16 & $(0,2,254)$ / $4.9326$ & $(0,2,254)$ / $4.0961$ & $(0,2,254)$ / $3.8497$ & --- & --- & --- \\
+20 & $(0,2,398)$ / $4.9258$ & $(0,2,398)$ / $4.0888$ & $(0,2,398)$ / $3.8426$ & --- & --- & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -749,7 +782,7 @@ For every integer $N \ge 2$ and every square $L^2$-QAM constellation ($L \ge 3$,
   \[
     \VISML_{\mathrm{A\text{-}ACF}}(\mU) \;>\; \VISML_{\mathrm{A\text{-}ACF}}(\F_N^H \mPhi_N^*).
   \]
-  Uniformly across constellations: $\delta_{16}^{\mathrm{quad}} \approx 0.14506$ (ruling out $85.5\%$ of the normalized deficit scale $\delta \in [0, 1]$ for 16-QAM, where $\delta_{\max}(N) = 1 - \frac{3N}{2N^2+1} < 1$), $\delta_M^{\mathrm{quad}} \le 0.15108$ ($\delta_M^{\mathrm{lin}} \le \frac{23903}{152320} \approx 0.15693$; ruling out $\ge 84.9\%$ on $[0, 1]$) for all $M \ge 16$ and $L \to \infty$, and $\delta_M^{\mathrm{quad}} \le 0.15213$ ($\delta_M^{\mathrm{lin}} \le \frac{1673}{10480} \approx 0.15964$; ruling out $84.8\%$ for $9$-QAM) for all $M \ge 9$.
+  Uniformly across constellations: $\delta_{16}^{\mathrm{quad}} = 0.145060389\dots < 0.145061$ (ruling out $85.5\%$ of the normalized deficit scale $\delta \in [0, 1]$ for 16-QAM, where $\delta_{\max}(N) = 1 - \frac{3N}{2N^2+1} < 1$), $\delta_M^{\mathrm{quad}} \le 0.15108$ ($\delta_M^{\mathrm{lin}} \le \frac{23903}{152320} \approx 0.15693$; ruling out $\ge 84.9\%$ on $[0, 1]$) for all $M \ge 16$ and $L \to \infty$, and $\delta_M^{\mathrm{quad}} \le 0.15213$ ($\delta_M^{\mathrm{lin}} \le \frac{1673}{10480} \approx 0.15964$; ruling out $84.8\%$ for $9$-QAM) for all $M \ge 9$.
   \item Every $\mU \in \U(N)$ satisfying $\delta(\mU) \ge \delta_M^{\mathrm{quad,plain}}$ is \textbf{strictly beaten} by plain $\F_N^H$, with uniform bounds $\delta_M^{\mathrm{quad,plain}} \le 0.15683$ ($\delta_M^{\mathrm{lin,plain}} \le \frac{1553}{9520} \approx 0.16313$) for all $M \ge 16$ and $L \to \infty$, and $\delta_M^{\mathrm{quad,plain}} \le 0.16382$ ($\delta_M^{\mathrm{lin,plain}} \le \frac{113}{655} \approx 0.17252$) for all $M \ge 9$.
 \end{enumerate}
 \end{theorem}
@@ -777,7 +810,7 @@ and identically $\Var(H_2+H_3)(\F_N^H) < c_{H23}^{\mathrm{plain}}(M) N^3$ (check
 \toprule
 Constellation & $\delta_M^{\mathrm{quad}}$ (opt) & $\delta_M^{\mathrm{lin}}$ (opt) & $1 - \delta_M^{\mathrm{quad}}$ (on $[0,1]$) & $\delta_M^{\mathrm{quad,plain}}$ & $\delta_M^{\mathrm{lin,plain}}$ \\
 \midrule
-$9$-QAM ($L=3$) & $0.15213$ & $0.15964$ & $84.8\%$ & $0.16381$ & $0.17252$ \\
+$9$-QAM ($L=3$) & $0.15213$ & $0.15964$ & $84.8\%$ & $0.16382$ & $0.17252$ \\
 $16$-QAM ($L=4$) & $\mathbf{0.14506}$ & $0.15098$ & $\mathbf{85.5\%}$ & $0.15320$ & $0.15980$ \\
 $64$-QAM ($L=8$) & $\mathbf{0.14833}$ & $0.15405$ & $\mathbf{85.2\%}$ & $0.15454$ & $0.16075$ \\
 $256$-QAM ($L=16$) & $\mathbf{0.15032}$ & $0.15613$ & $\mathbf{85.0\%}$ & $0.15618$ & $0.16245$ \\
@@ -786,13 +819,49 @@ $\infty$-QAM ($L \to \infty$) & $\mathbf{0.15108}$ & $0.15693$ & $\mathbf{84.9\%
 \end{tabular}
 \end{table}
 
-\begin{corollary}[Unconditional All-$N$ Dominance over SC, OTFS, AFDM and Finite-$N$ Verification for DCT-II/III]\label{cor:v4b_waveforms}
+\begin{theorem}[Sharpened $3$-Term Hoeffding--Bartlett Global Elimination for All $N \ge 2$]\label{thm:v4b_3term}
+For every integer $N \ge 2$, every $\mU \in \U(N)$, and every square $L^2$-QAM ($L \ge 3$, $M = L^2 \ge 9$, and $L \to \infty$), subtracting the three nonnegative quantities
+\[
+  (2-\mu_4)\Var(H_4(\mU)) + 4(2-\mu_4)\!\sum_{a,b,c\text{ dist.}}\!|R^{(3)}_{a;bc}|^2 + 8(\mu_4-1)(2-\mu_4)\!\sum_{a,b,c\text{ dist.}}\!|T^{(3)}_{a;bc}|^2 \;\ge\; 0
+\]
+from~\eqref{eq:v4a_collapsed} cancels $I_{B3}(\mV)$ and $S_{M2,\mathrm{off}}$ identically and leaves only nonnegative off-diagonal squares, yielding the exact single-column lower bound
+\begin{multline}\label{eq:3term_lb}
+  \VISML_{\mathrm{A\text{-}ACF}}(\mU)
+  \;\ge\; (\mu_4-1)P_{4,\mathrm{const}}(N) - 8(\mu_4-1)(2-\mu_4)\,I_{C3}(\mV) \\
+  + \sum_{k=0}^{N-1}\!\big[A_{\mathrm{eff}}(M)\alpha_k^2 + 8ND(M)\alpha_k + 16N^2(\mu_4-1)\big],
+\end{multline}
+where $P_{4,\mathrm{const}}(N) = \frac{4N(2N^2+1)}{3}$, $A_{\mathrm{eff}}(M) = A(M) + 4(\mu_4-1)(3-2\mu_4) = \frac{12(M-4)(5M^2+13M+24)}{35(M-1)^3} > 0$, and $I_{C3}(\mV) = \sum_{k=0}^{N-1}\sum_{\ell=-(N-1)}^{N-1}(N-|\ell|)|r_{\mathbf{u}_k}[\ell]|^2$ is the Bartlett-weighted column autocorrelation. Applying the all-$N$ monotone kernel bound~\cite{xiong2026aperiodic} (machine-verified in \texttt{OFDMAllNSOSComplete.lean}) to $K_{2/5}^+(\ell) := \max(\frac{3}{5}N - |\ell|, 0)$ proves $I_{C3}(\mV) \le \frac{2}{5}N\sum_k \alpha_k + \frac{N(N^2+1)}{2} - \frac{2}{15}N(2N^2+1) + \frac{8}{1875}N^3 + \frac{1}{25}N$ for all $N \ge 2$. Consequently, defining
+\begin{align*}
+  c_0^{(3)}(M) &:= \frac{364129M^2 - 279262M - 443391}{2625000(M-1)^2}, \\
+  c_1^{(3)}(M) &:= \frac{32(M-4)(31M^2 - 25M - 156)}{375(M-1)^3}, \qquad
+  c_2^{(3)}(M) := \frac{16(M-4)(5M^2 + 13M + 24)}{105(M-1)^3},
+\end{align*}
+and $\delta_M^{\mathrm{3term}} := \big(-c_1^{(3)} + \sqrt{(c_1^{(3)})^2 + 4c_2^{(3)}c_0^{(3)}}\big)/(2c_2^{(3)})$, phase-ramped OFDM $\mU_N^* = \F_N^H\mPhi_N^*$ strictly beats every $\mU \in \U(N)$ satisfying $\delta(\mU) \ge \delta_M^{\mathrm{3term}}$ for \textbf{all $N \ge 2$}:
+\begin{itemize}
+  \item \textbf{$9$-QAM ($L=3$):} $\delta_9^{\mathrm{3term}} = 0.085636\ldots < 0.08564$ ($91.44\%$ of $[0,1]$ eliminated $\forall N \ge 2$; at $N=3$, $0.0514$);
+  \item \textbf{$16$-QAM ($L=4$):} $\delta_{16}^{\mathrm{3term}} = 0.065215\ldots < 0.06522$ ($93.48\%$ eliminated $\forall N \ge 2$; at $N=3$, $0.0383$);
+  \item \textbf{$64$-QAM ($L=8$):} $\delta_{64}^{\mathrm{3term}} = 0.054250\ldots < 0.05426$ ($94.57\%$ eliminated $\forall N \ge 2$; at $N=3$, $0.0314$);
+  \item \textbf{$256$-QAM ($L=16$):} $\delta_{256}^{\mathrm{3term}} = 0.052275\ldots < 0.05228$ ($94.77\%$ eliminated $\forall N \ge 2$; at $N=3$, $0.0302$);
+  \item \textbf{$\infty$-QAM ($L \to \infty$):} $\delta_\infty^{\mathrm{3term}} = 0.051669\ldots < 0.05167$ ($94.83\%$ eliminated $\forall N \ge 2$).
+\end{itemize}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+Direct symbolic expansion (verified in \texttt{verify\_P4.py}) shows that the remainder in~\eqref{eq:3term_lb} drops only $2|\gamma_4|^2\sum_{k\ne l}(\RePart Q_{kl})^2 + 8(\mu_4-2)^2\sum_{k\ne l}(|B_{kl}|^2 + \RePart(B_{kl}B_{lk})) + \frac{48(M-9)(M-4)}{175(M-1)^2}\sum_{k\ne l}|B_{kl}|^2 \ge 0$ (using $|\gamma_4| = 2-\mu_4$ and $M \ge 9$). Since $N - |\ell| \le \frac{2}{5}N + K_{2/5}^+(\ell)$ and $K_{2/5}^+$ is nonnegative, symmetric, and monotone nonincreasing in $|\ell|$, the all-$N$ monotone kernel bound bounds $\sum_k\sum_\ell K_{2/5}^+(\ell)|r_{\mathbf{u}_k}[\ell]|^2$ by its OFDM value, incurring slack $\frac{2}{N}\sum_{u=1}^{\lfloor 2N/5 \rfloor}(\frac{2}{5}N - u)u^2 \le \frac{8}{1875}N^3 + \frac{1}{25}N$ (proved for all $N = 5q + r \ge 2$ via exact Faulhaber polynomials across $r \in \{0,1,2,3,4\}$). Applying Cauchy--Schwarz $\sum_k \alpha_k^2 \ge N\bar{\alpha}^2 = N\alpha_{\mathrm{OFDM}}^2(1-\delta)^2$ yields a quadratic lower bound $q_2\delta^2 + q_1\delta - q_0$; exact bivariate positivity certificates in $(n,m)=(N-2, M-9) \ge 0$ establish $q_2 > c_2^{(3)}N^3$, $c_0^{(3)}N^3 - q_0 > 0$, and $(c_0^{(3)}N^3 - q_0) + \frac{1}{5}(q_1 - c_1^{(3)}N^3) > 0$, proving positivity for all $\delta \in [\delta_M^{\mathrm{3term}}, \frac{1}{5}]$ (while $\delta \ge \frac{1}{5} > 0.15213$ is already covered by Theorem~\ref{thm:v4b_elim}).
+\end{proof}
+
+\begin{corollary}[Unconditional All-$N$ Dominance over SC, OTFS, AFDM, and the Entire Real Orthogonal Group $O(N)$]\label{cor:v4b_waveforms}
 For every square $L^2$-QAM ($L \ge 3$ and $L \to \infty$), \textbf{both} $\F_N^H \mPhi_N^*$ and plain $\F_N^H$ \textbf{strictly beat}:
 \begin{enumerate}
   \item \textbf{Single-Carrier ($\mI_N$, analytic for all $N \ge 2$):} $\delta(\mI_N) = \frac{(N-1)(2N-1)}{2N^2+1} \ge \frac{1}{3} > 0.17252$.
   \item \textbf{OTFS ($\F_M^H \otimes \mI_K$ and $\mI_K \otimes \F_M^H$, $N = MK$, analytic for all $M \ge 1, K \ge 2$):} every column has $\alpha_i = \frac{2M^2+1}{3M}$, so $\delta(\mU_{\mathrm{OTFS}}) = \frac{(K-1)(2M^2K - 1)}{2M^2K^2 + 1} \ge \frac{1}{3}$ (and $\ge \frac{5}{11} \approx 0.4545$ for $M, K \ge 2$).
   \item \textbf{AFDM ($\mathbf{\Lambda}_{c_1}^H \F_N^H \mathbf{\Lambda}_{c_2}^H$, $(\mathbf{\Lambda}_c)_{n,n} = e^{-\iu 2\pi c n^2}$, analytic for all $N \ge 3$)} and every discrete chirp parameter $c_1 = \frac{m}{2N}$ ($1 \le m \le N-1$, arbitrary $c_2 \in \R$): setting $g := \gcd(m, N)$ and $L := N/g \ge 2$, decomposing $|r_{\mathbf{u}_i}[k]|^2$ into $N \mid mk$ and $N \nmid mk$ lags gives $\bar{\alpha}(\mU_{\mathrm{AFDM}}) \le \frac{2g^2+1}{3g} + \frac{2}{3g}(1 - \frac{g^2}{N^2})$, whence $\delta(\mU_{\mathrm{AFDM}}) \ge \frac{14}{57} \approx 0.2456$ at $N=3$ and $\delta(\mU_{\mathrm{AFDM}}) > \frac{N^2-5}{2N^2+1} \ge \frac{1}{3}$ for all $N \ge 4$. ($N \ge 3$ is sharp, since $\mathbf{\Lambda}_{1/4}^H \F_2^H \in \Uofdm$.)
-  \item \textbf{DCT-II and DCT-III (numerical verification for $3 \le N \le 32$):} Unlike items~1--3, DCT-II/III dominance is verified numerically for $3 \le N \le 32$ rather than proved analytically for all $N$. Specifically, at $N=3$, $\delta(\mathrm{DCT\text{-}II}_3) \approx 0.11429$ and $\delta(\mathrm{DCT\text{-}III}_3) = \frac{7}{57} \approx 0.12281$ lie below the asymptotic threshold $\delta_9^{\mathrm{quad}}(\infty) = 0.15213$, so elimination at $N=3$ uses the tighter exact finite-$N$ threshold $\delta_M^{\mathrm{quad}}(N)$ (the positive root of $N|g_N'(\alpha_{\mathrm{OFDM}})|\alpha_{\mathrm{OFDM}}\delta + NA\alpha_{\mathrm{OFDM}}^2\delta^2 = \Var(H_2+H_3)(\F_N^H\mPhi_N^*)$), which satisfies $\max_{M \ge 9} \delta_M^{\mathrm{quad}}(3) < 0.11323$; for all $4 \le N \le 32$, $\delta(\mathrm{DCT\text{-}II}_N) \ge 0.1935$ and $\delta(\mathrm{DCT\text{-}III}_N) \ge 0.2045 > 0.17252$.
+  \item \textbf{Every real orthogonal waveform $\mU \in O(N)$ (analytic for all $N \ge 2$ against $\mU_N^*$, and all $N \ge 9$ against plain $\F_N^H$):} Splitting $\Ft_{2N}\mU$ into its even rows $\frac{1}{\sqrt{2}}\mC$ ($\mC := \F_N\mU \in \U(N)$) and odd rows $\frac{1}{\sqrt{2}}\mathbf{D}$ ($\mathbf{D} := \F_N\mD_{-\pi/N}\mU \in \U(N)$) gives $\|\Ft_{2N}\mU\|_4^4 = \frac{1}{4}(\|\mC\|_4^4 + \|\mathbf{D}\|_4^4)$. Because $\mU$ is real, $|C_{N-r,k}| = |C_{r,k}|$ ($1 \le r \le N-1$) and $|D_{N-1-r,k}| = |D_{r,k}|$ ($0 \le r \le N-1$). For every non-fixed row, conjugate pairing forces $|C_{r,k}|^2 \le \frac{1}{2}$ (resp.\ $|D_{r,k}|^2 \le \frac{1}{2}$) and hence $\sum_k |C_{r,k}|^4 \le \frac{1}{2}$, while each conjugate-fixed row ($1 + \mathbf{1}_{N\text{ even}}$ rows of $\mC$ and $\mathbf{1}_{N\text{ odd}}$ rows of $\mathbf{D}$, summing identically to $2$) satisfies $\sum_k |C_{r,k}|^4 \le 1$. Thus for \emph{every} $N \ge 2$ and \emph{every} $\mU \in O(N)$,
+  \[
+    \|\Ft_{2N}\mU\|_4^4 \;\le\; \frac{N + 1}{4}, \qquad
+    \delta(\mU) \;\ge\; \frac{(N-1)(N-2)}{2(2N^2+1)}.
+  \]
+  This lower bound is strictly increasing for $N \ge 2$: for all $N \ge 4$, $\delta(\mU) \ge \frac{1}{11} \approx 0.09091 > 0.08564 \ge \delta_M^{\mathrm{3term}}$, unconditionally eliminating \emph{all} of $O(N)$ against $\mU_N^*$ via Theorem~\ref{thm:v4b_3term} (and for all $N \ge 9$, $\delta(\mU) \ge \frac{28}{163} \approx 0.17178 > 0.16382$ against plain $\F_N^H$ as well). At $N = 3$, $\delta(\mU) \ge \frac{1}{19} \approx 0.05263$, where the exact finite-$N$ $3$-term polynomial certificate $q_2(\frac{1}{19})^2 + q_1(\frac{1}{19}) - q_0 > 0$ holds symbolically for all $M = 9 + m \ge 9$ (\texttt{verify\_P4.py}); at $N = 2$, Theorem~\ref{thm:v2_n2_qam} covers all of $\U(2) \supset O(2)$. Hence $\mU_N^*$ unconditionally dominates \textbf{every} real orthogonal transform (DCT-I/II/III/IV, DST, Walsh--Hadamard, Hartley, Haar) for \textbf{all $N \ge 2$} and \textbf{all square $L^2$-QAM ($L \ge 3$ and $L \to \infty$)} with zero numerical case checks.
 \end{enumerate}
 \end{corollary}
 
@@ -801,28 +870,28 @@ For every square $L^2$-QAM ($L \ge 3$ and $L \to \infty$), \textbf{both} $\F_N^H
 \begin{proposition}[Zero-Order and Second-Order Obstructions to Closing via $H_1 + H_2$ Alone]\label{prop:v4b_obstruction}
 For square $L^2$-QAM ($L \ge 3$, where $\mu_4 > 1$) and $N \ge 3$:
 \begin{enumerate}
-  \item \emph{(Zero-order $H_3$ obstruction, proved)} By Theorem~\ref{thm:v4b_closed}, $\Var(H_3(\F_N^H \mPhi_N^*)) = \frac{4(N^2-1)(N^2-4)}{45N}(5\mu_4 - 4) = \Theta(N^3) > 0$. Consequently, any lower bound that discards $\Var(H_3(\mU)) \ge 0$ leaves a strict deficit even at $\F_N^H \mPhi_N^*$ itself (for 16-QAM, $\Var(H_3)/N^3 \to 0.231111$, creating an irreducible $\ell_4$-deficit gap of at least $0.231111/2.184533 \approx 0.1058$).
+  \item \emph{(Zero-order $H_3$ obstruction, proved)} By Theorem~\ref{thm:v4b_closed}, $\Var(H_3(\F_N^H \mPhi_N^*)) = \frac{4(N^2-1)(N^2-4)}{45N}(5\mu_4 - 4) = \Theta(N^3) > 0$. Consequently, any lower bound that discards $\Var(H_3(\mU)) \ge 0$ leaves a strict deficit even at $\F_N^H \mPhi_N^*$ itself: for 16-QAM, $\Var(H_3)/N^3 \to 0.231111$, while the leading linear $\ell_4$-deficit coefficient in Theorem~\ref{thm:v4b_elim} is $c_{\mathrm{lin}}(\text{16-QAM}) \approx 2.184533$, creating an irreducible normalized $\ell_4$-deficit gap of at least $0.231111/2.184533 \approx 0.1058$ below which discarding $\Var(H_3)$ cannot certify optimality.
   \item \emph{(Second-order transverse indefiniteness, verified numerically at $N = 3, 4, 5, 6$)} Neither $\Var(H_2(\mU))$ nor $\Var(H_3(\mU))$ is locally minimized at $\F_N^H \mPhi_N^*$: for 16-QAM at $N = 3, 4, 5, 6$, $\operatorname{Hess}(\Var(H_2))$ has $1, 3, 5, 3$ strictly negative transverse eigenvalues ($\min \lambda = -9.865$, $-9.086$, $-16.375$, $-15.571$) and $\operatorname{Hess}(\Var(H_3))$ has $4, 7, 12, 16$ strictly negative transverse eigenvalues ($\min \lambda = -11.556$, $-41.600$, $-57.476$, $-90.133$), whereas $\operatorname{Hess}(\Var(H_1 + H_2))$ and $\operatorname{Hess}(\VISML_{\mathrm{A\text{-}ACF}})$ are strictly positive definite on all $N^2 - 2$ non-gauge directions.
 \end{enumerate}
 \end{proposition}
 
-Thus, closing the remaining narrow $\delta(\mU) < \delta_M^{\mathrm{quad}}$ collar ($\approx 14.5\%$ for 16-QAM, $\le 15.2\%$ for all $L \ge 3$) analytically requires a \emph{coupled} lower bound on $\Var(H_1 + H_2 + H_3)$ (for instance, via Theorem~\ref{thm:v4a_collapse}'s collapsed $2$-index quartic/octic form~\eqref{eq:v4a_collapsed}).
+Thus, closing the remaining ultra-narrow $\delta(\mU) < \delta_M^{\mathrm{3term}}$ collar ($\approx 6.52\%$ of the normalized deficit scale for 16-QAM, $5.17\%$ for $\infty$-QAM, $8.56\%$ for $9$-QAM) analytically requires a \emph{coupled} lower bound on $\Var(H_1 + H_2 + H_3 + H_4)$ that retains off-diagonal matrix structure beyond the $9$-invariant global cone.
 
 \section{Remaining Open Problem, Verification Artifacts, and Scope Remarks}\label{sec:open}
 
-Together, Sections~\ref{sec:aacf_qam}--\ref{sec:aacf_exact} establish that for square $L^2$-QAM ($L \ge 3$ and $L \to \infty$), phase-ramped OFDM $\mU_N^* = \F_N^H \mPhi_N^*$ is: (i)~universally stationary on $\U(N)$ for all $N \ge 2$ (Theorem~\ref{thm:v4a_stat}), (ii)~strictly phase-torus convex for all $N \ge 2$ (Proposition~\ref{prop:v4a_torus}), (iii)~strictly locally optimal on $\U(N)$ by numerical Hessian verification for all $N \in \{3, \dots, 10\}$ (Table~\ref{tab:v4a_landscape}), (iv)~globally superior to every $\mU \in \U(N)$ with $\delta(\mU) \ge \delta_M^{\mathrm{quad}}$ ($\approx 0.14506$ for 16-QAM, $\le 0.15108$ for all $M \ge 16$ and $L \to \infty$, $\le 0.15213$ for $M \ge 9$), unconditionally dominating SC ($\forall N \ge 2$), OTFS ($\forall M \ge 1, K \ge 2$), and AFDM ($\forall N \ge 3$), and dominating DCT-II/III numerically for $3 \le N \le 32$ (Theorem~\ref{thm:v4b_elim} and Corollary~\ref{cor:v4b_waveforms}), and (v)~undefeated across $416/416$ multi-start global optimization runs ($N = 3, \dots, 8$). Only an analytic global proof inside the narrow $\delta(\mU) < \delta_M^{\mathrm{quad}}$ collar ($\approx 14.5\%$ for 16-QAM, $\le 15.2\%$ for all $L \ge 3$) remains open:
+Together, Sections~\ref{sec:aacf_qam}--\ref{sec:aacf_exact} establish that for square $L^2$-QAM ($L \ge 3$ and $L \to \infty$), phase-ramped OFDM $\mU_N^* = \F_N^H \mPhi_N^*$ is: (i)~universally stationary on $\U(N)$ for all $N \ge 2$ (Theorem~\ref{thm:v4a_stat}), (ii)~locally strictly positive definite on the relative phase torus for all $N \ge 2$ (Proposition~\ref{prop:v4a_torus}), (iii)~strictly locally optimal modulo the $2$-dimensional continuous symmetry orbit on $\U(N)$ by numerical full transverse Hessian verification for $N \in \{3, \dots, 10, 12, 16, 20\}$ (Remark~\ref{rem:v4a_blockdiag} and Table~\ref{tab:v4a_landscape}), (iv)~globally superior to every $\mU \in \U(N)$ with $\delta(\mU) \ge \delta_M^{\mathrm{3term}}$ ($< 0.06522$ for 16-QAM, $< 0.05426$ for 64-QAM, $< 0.05167$ for $\infty$-QAM, $< 0.08564$ for $9$-QAM), unconditionally dominating SC ($\forall N \ge 2$), OTFS ($\forall M \ge 1, K \ge 2$), discrete-chirp AFDM ($\forall N \ge 3$), and the \emph{entire real orthogonal group} $O(N)$ (including DCT-I/II/III/IV, DST, Walsh--Hadamard, Hartley, Haar) for \emph{all} $N \ge 2$ (Theorems~\ref{thm:v4b_elim}--\ref{thm:v4b_3term} and Corollary~\ref{cor:v4b_waveforms}), and (v)~undefeated across $416/416$ multi-start global optimization runs ($N = 3, \dots, 8$). Only an analytic global proof inside the ultra-narrow $\delta(\mU) < \delta_M^{\mathrm{3term}}$ collar ($\approx 6.52\%$ of the normalized deficit interval $[0,1]$ for 16-QAM, $5.17\%$ for $\infty$-QAM, $8.56\%$ for $9$-QAM) remains open:
 
-\begin{conjecture}[Global Optimality of Phase-Ramped OFDM inside the Narrow $\delta(\mU) < \delta_M^{\mathrm{quad}}$ Collar]\label{conj:phase_ramp}
+\begin{conjecture}[Global Optimality of Phase-Ramped OFDM inside the Ultra-Narrow $\delta(\mU) < \delta_M^{\mathrm{3term}}$ Collar]\label{conj:phase_ramp}
 For every integer $N \ge 3$ and every square $L^2$-QAM constellation ($L \ge 3$ and $L \to \infty$), the phase-ramped OFDM matrix $\mU_N^* = \F_N^H \mPhi_N^*$ of Theorem~\ref{thm:v3_phase} satisfies
 \[
   \VISML_{\mathrm{A\text{-}ACF}}(\mU) \;>\; \VISML_{\mathrm{A\text{-}ACF}}(\F_N^H \mPhi_N^*)
-  \qquad \forall\, \mU \in \U(N) \text{ with } 0 < \delta(\mU) < \delta_M^{\mathrm{quad}}.
+  \qquad \forall\, \mU \in \U(N) \text{ with } 0 < \delta(\mU) < \delta_M^{\mathrm{3term}}.
 \]
-(Proved for $N=2$ and all even-$L$ square $M$-QAM, $M = 4K^2 \ge 16$, in Theorem~\ref{thm:v2_n2_qam}—odd-$L$ constellations such as $9$-QAM are not covered at $N=2$ by that theorem; proved for all $N \ge 2$ and all $L \ge 3$ outside the collar $\delta(\mU) \ge \delta_M^{\mathrm{quad}}$ in Theorem~\ref{thm:v4b_elim}; open analytically inside $0 < \delta(\mU) < \delta_M^{\mathrm{quad}}$ for $N \ge 3$, where the collar width is $\approx 14.5\%$ for 16-QAM and $\le 15.2\%$ for all $L \ge 3$.)
+(Proved for $N=2$ and \emph{all} square $L^2$-QAM, $L \ge 3$ and $L \to \infty$, in Theorem~\ref{thm:v2_n2_qam}; proved for all $N \ge 2$ and all $L \ge 3$ outside the ultra-narrow collar $\delta(\mU) \ge \delta_M^{\mathrm{3term}}$ in Theorem~\ref{thm:v4b_3term}, unconditionally eliminating SC ($\forall N \ge 2$), OTFS ($\forall M \ge 1, K \ge 2$), discrete-chirp AFDM ($\forall N \ge 3$), and all of $O(N)$ ($\forall N \ge 2$); open analytically only inside $0 < \delta(\mU) < \delta_M^{\mathrm{3term}}$ for $N \ge 3$, where the remaining normalized deficit collar width is $6.52\%$ for 16-QAM, $5.43\%$ for 64-QAM, and $5.17\%$ for $\infty$-QAM.)
 \end{conjecture}
 
 \paragraph{Verification Artifacts and Scope Remarks.}
-All results are backed by reproducible SymPy, exact-enumeration, and Riemannian optimization scripts \texttt{verify\_V1.py}, \texttt{verify\_V2.py}, \texttt{verify\_V3.py}, \texttt{verify\_V4a.py}, and \texttt{verify\_V4b.py} (all exiting with code $0$ and exact symbolic certificates or floating-point residuals $< 10^{-10}$; finite-difference gradient checks at $\varepsilon = 10^{-6}$ match to $\le 1.23 \times 10^{-8}$). In accordance with strict proof hygiene: (i)~all asymptotic $H_2/H_3$ entries in Table~\ref{tab:qam_scaling} are proved analytically in closed form for all $N \ge 2$ by Theorem~\ref{thm:v4b_closed}; (ii)~Riemannian Hessian signatures at $\F_N^H$ for QPSK, $M \ge 5$-PSK, and 16-QAM at $N = 3, 4$ (Section~\ref{sec:aacf_psk}), numerical verification that plain $\F_6^H$ is a spurious strict local minimum on $\U(6)$ for 16-QAM (Theorem~\ref{thm:v3_phase}(3)), full Riemannian Hessian positivity at $\mU_N^*$ ($N = 3, \dots, 10$), multi-start global landscape audits ($N = 3, \dots, 8$, $416$ runs), transverse $H_2/H_3$ Hessian indefiniteness ($N = 3, \dots, 6$), and DCT-II/III dominance ($3 \le N \le 32$, including the finite-$N$ certificate at $N = 3$) are explicitly scoped as numerical verifications; and (iii)~the analytic global proof inside $0 < \delta(\mU) < \delta_M^{\mathrm{quad}}$ (Conjecture~\ref{conj:phase_ramp}), the odd-$L$ case at $N = 2$, and the large-$N$ behavior of the PSK relative suboptimality gap remain open.
+All results are backed by reproducible SymPy, exact-enumeration, and Riemannian optimization scripts \texttt{verify\_V1.py}, \texttt{verify\_V2.py}, \texttt{verify\_V3.py}, \texttt{verify\_V4a.py}, \texttt{verify\_V4b.py}, \texttt{verify\_P3.py}, \texttt{verify\_P4.py}, and \texttt{verify\_P5.py} (all exiting with code $0$ and exact symbolic certificates or floating-point residuals $< 10^{-10}$; finite-difference gradient checks at $\varepsilon = 10^{-6}$ match to $\le 1.23 \times 10^{-8}$). In accordance with strict proof hygiene: (i)~all asymptotic $H_2/H_3$ entries in Table~\ref{tab:qam_scaling} are proved analytically in closed form for all $N \ge 2$ by Theorem~\ref{thm:v4b_closed}, the all-$N = 4K$ PSK refutation with persistent $\Theta(N^3)$ gap ($\frac{4175}{4608}$ and $\frac{5203}{6240}$) is proved analytically by Theorem~\ref{thm:v2_large_N_psk} (via exact rational time-domain Parseval evaluation at $K=1,\dots,6$), and all-$N$ dominance over SC ($\forall N \ge 2$), OTFS ($\forall M \ge 1, K \ge 2$), discrete-chirp AFDM ($\forall N \ge 3$), and the entire real orthogonal group $O(N)$ ($\forall N \ge 2$, including DCT-I/II/III/IV) is proved analytically by Theorem~\ref{thm:v4b_3term} and Corollary~\ref{cor:v4b_waveforms}; (ii)~Riemannian Hessian signatures at $\F_N^H$ for QPSK, $M \ge 5$-PSK, and 16-QAM at $N = 3, 4$ (Section~\ref{sec:aacf_psk}), the half-shift ramp curvature for general $N \in \{3, \dots, 20\}$ (Remark~\ref{rem:v2_large_N_psk}), numerical verification that plain $\F_6^H$ is a spurious strict local minimum modulo the $2$-dimensional continuous symmetry orbit on $\U(6)$ for 16-QAM and of suboptimal phase-torus local minima modulo global phase at $N = 7$ (Theorem~\ref{thm:v3_phase}(3)), full Riemannian Hessian positivity at $\mU_N^*$ ($N \in \{3, \dots, 10, 12, 16, 20\}$), multi-start global landscape audits ($N = 3, \dots, 8$, $416$ runs), and transverse $H_2/H_3$ Hessian indefiniteness ($N = 3, \dots, 6$) are explicitly scoped as numerical verifications; and (iii)~only the analytic global proof inside the ultra-narrow collar $0 < \delta(\mU) < \delta_M^{\mathrm{3term}}$ for $N \ge 3$ (Conjecture~\ref{conj:phase_ramp}) remains open.
 
 \section*{Acknowledgments and Disclosure of AI and Computational Assistance}
 In accordance with IEEE guidelines on artificial intelligence and computational reproducibility, we disclose that AI assistants were used during the preparation of this draft to assist with symbolic algebra prototyping, verification script generation, and manuscript editing; all mathematical statements, derivations, and numerical results were audited and verified independently. Symbolic polynomial certificates, exact enumerations, and Riemannian landscape checks were performed using Python/SymPy scripts (\texttt{verify\_V1.py}--\texttt{verify\_V4b.py}). Additionally, accompanying Lean~4.35.0 modules (\texttt{OFDMAllNSOSComplete.lean}, \texttt{OFDMVISMLEndToEnd.lean}, and \texttt{OFDMVISMLConjecture.lean}, zero \texttt{sorry}, standard axioms only) machine-verify the unconditional all-$N$ CP-free $\ell_4$ bound (removing any unreviewed external $\ell_4$ dependency), the full moment-to-positivity chain for $f_0(L), f_1(L) > 0$ ($\forall L \ge 3$), the real-matrix QPSK non-uniqueness witness $\mathbf{H}_{\pi/4}$ (all 16 pairs), the complete 16-state ($N=2$) and 64-state ($N=3$, $\mathbf{U}_3^*$) matrix A-ACF QPSK refutations, the all-$K$ sub-Gaussian constellation moment bounds, the all-$N$ complex Gaussian closed-form collapse $\frac{4N(14N^2+1)}{3}$, the all-$N \ge 6$ phase-ramp gap positivity, and the all-$N$ SC/OTFS/AFDM $\ell_4$-deficit inequalities—whereas the general-$N$ probabilistic Hoeffding/ANOVA decompositions and unitary completeness collapses are established analytically in this manuscript and cross-checked symbolically via SymPy rather than formalized end-to-end in Lean.

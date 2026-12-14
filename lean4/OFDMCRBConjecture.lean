@@ -10,10 +10,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum
 
 /-!
-# Lean 4 Formalization: Paper 2 — CP-OFDM Ranging CRB Conjecture 1 (arXiv:2605.14451)
+# Lean 4 Formalization: Paper 2 — CP-OFDM Ranging CRB Conjecture 1 (on Conjecture 1 of arXiv:2605.14451)
 
 Machine-verified algebraic and exact-rational backbone for
-`theory/cp_ofdm_crb_conjecture1_paper.tex` (Pharos Verified Facts `F1`–`F7`):
+`cp_ofdm_crb_conjecture1_paper.tex` (modules `F1`–`F7`):
 
 1. `crb_D_eq_double_sum` & `crb_D_nonneg` (Lemma 1 / F1):
    Exact $L = 1$ ranging CRB denominator identity

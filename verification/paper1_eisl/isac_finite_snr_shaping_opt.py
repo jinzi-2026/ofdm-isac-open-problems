@@ -427,7 +427,8 @@ class QAMQuarticFamily:
         self.mu4 = float(mu4)
         self.X, self.rep_idx, self.rep_mult = qam_grid_with_sym(M)
         r0 = np.abs(self.X) ** 2
-        self.r0 = r0 / np.mean(r0)
+        self.r0_mean = float(np.mean(r0))
+        self.r0 = r0 / self.r0_mean
         self.phi = np.vstack([self.r0, self.r0 ** 2])
         rmin, rmax = float(self.r0.min()), float(self.r0.max())
         # Algebraic feasibility bounds: mu4 c^2 - (rmin + rmax) c + rmin*rmax < 0
@@ -440,7 +441,7 @@ class QAMQuarticFamily:
         self.mb_info = self._find_mb()
 
     def _find_mb(self):
-        """Find physical MB distribution p(x) propto exp(-nu r0) (nu >= 0, before QPSK-collapse peak) achieving mu4."""
+        """Find all physical MB distributions p(x) propto exp(-nu r0) (nu >= 0, both ascending and descending branches) achieving mu4."""
         def mu4_of_nu(nu):
             e = -nu * self.r0
             e -= e.max()
@@ -457,23 +458,43 @@ class QAMQuarticFamily:
             p /= p.sum()
             c_mb = float(np.dot(p, self.r0))
             xn, _, _, err1, err2 = normalise_and_check(self.X, p, self.mu4)
-            return dict(nu=nu_star, nu_norm=nu_star * c_mb, c=c_mb, p=p, x=xn,
+            return dict(nu=nu_star, nu_raw=nu_star / self.r0_mean,
+                        nu_norm=nu_star * c_mb, c=c_mb, p=p, x=xn,
                         H=entropy_bits(p), err1=err1, err2=err2)
 
-        m0 = mu4_of_nu(0.0)
-        if abs(m0 - self.mu4) < 1e-7:
-            return make_res(0.0)
-        if self.mu4 < m0 - 1e-7:
-            return None  # Physical MB shaping increases mu4 from uniform toward 2.0
-        nus = np.linspace(0.0, 12.0, 241)
-        vals = [mu4_of_nu(n) - self.mu4 for n in nus]
-        # Only search the increasing branch up to max mu4(nu)
-        peak_idx = int(np.argmax(vals))
-        for i in range(peak_idx):
-            if vals[i] * vals[i + 1] <= 0:
-                nu_star = brentq(lambda n: mu4_of_nu(n) - self.mu4, nus[i], nus[i + 1], xtol=1e-13)
-                return make_res(nu_star)
-        return None
+        def solve_branches():
+            candidates = []
+            m0 = mu4_of_nu(0.0)
+            if abs(m0 - self.mu4) < 1e-7:
+                res0 = make_res(0.0)
+                res0["branch"] = "uniform"
+                candidates.append(res0)
+            # Adaptive grid covering both ascending and high-nu descending branches
+            # (on normalized r0 = r_raw / mean(r_raw), descending nu scales with mean(r_raw),
+            # e.g. nu ~ 23.08 on 64-QAM and nu ~ 93.42 on 256-QAM for mu4 = 1.32).
+            r_unique = np.unique(np.round(self.r0, 12))
+            min_gap = float(np.min(np.diff(r_unique))) if len(r_unique) > 1 else 1.0
+            nu_max = max(500.0, 25.0 / max(min_gap, 1e-6))
+            nus = np.concatenate([
+                np.linspace(0.0, 2.0, 401),
+                np.geomspace(2.0, nu_max, 800)[1:],
+            ])
+            vals = [mu4_of_nu(n) - self.mu4 for n in nus]
+            peak_idx = int(np.argmax(vals))
+            for i in range(len(nus) - 1):
+                if vals[i] * vals[i + 1] <= 0:
+                    nu_star = brentq(lambda n: mu4_of_nu(n) - self.mu4, nus[i], nus[i + 1], xtol=1e-13)
+                    if all(abs(nu_star - c["nu"]) > 1e-6 for c in candidates):
+                        res = make_res(nu_star)
+                        res["branch"] = "ascending" if i < peak_idx else "descending"
+                        candidates.append(res)
+            return candidates
+
+        self.mb_branches = solve_branches()
+        if not self.mb_branches:
+            return None
+        # Return the highest-entropy feasible MB branch (ascending branch when both exist)
+        return max(self.mb_branches, key=lambda r: r["H"])
 
     def solve_c(self, c, lam_init=None):
         """Solve maxent p_c with E[r0]=c, E[r0^2]=mu4*c^2 to < 1e-12."""
@@ -1126,15 +1147,22 @@ def main():
             csv_rows.append(("S1_QAM", mu4, R, "LowerBound_K", lb_db, lb_db - f_db, "", np.nan, 0.0, 0.0))
             csv_rows.append(("S1_QAM", mu4, R, "Frontier_Cstar", f_db, 0.0, f"n_rings={len(f_pts)}", np.nan, 0.0, 0.0))
 
-            # MB 64-QAM
+            # MB 64-QAM (evaluate and record all ascending/descending branches)
             mb64_db = np.nan
-            if fam64.mb_info is not None and fam64.mb_info["H"] > R + 1e-4:
-                mi_fn = lambda sdb, m=fam64.mb_info: mi_discrete_qam_sym(
-                    m["x"], m["p"], db2lin(sdb), fam64.rep_idx, fam64.rep_mult, n_gh=22) / LN2 - R
-                mb64_db = brentq(mi_fn, f_db - 0.1, f_db + 10.0, xtol=1e-3)
-                csv_rows.append(("S1_QAM", mu4, R, "MB_64QAM", mb64_db, mb64_db - f_db,
-                                 f"nu={fam64.mb_info['nu']:.4f};c={fam64.mb_info['c']:.4f}",
-                                 fam64.mb_info["H"], fam64.mb_info["err1"], fam64.mb_info["err2"]))
+            for br in fam64.mb_branches:
+                tag = f"MB_64QAM_{br['branch']}"
+                meta = f"branch={br['branch']};nu_raw={br['nu_raw']:.5f};nu={br['nu']:.4f};nu_n={br['nu_norm']:.4f};c={br['c']:.4f}"
+                if br["H"] > R + 1e-4:
+                    mi_fn = lambda sdb, m=br: mi_discrete_qam_sym(
+                        m["x"], m["p"], db2lin(sdb), fam64.rep_idx, fam64.rep_mult, n_gh=22) / LN2 - R
+                    br_db = brentq(mi_fn, f_db - 0.1, f_db + 15.0, xtol=1e-3)
+                    csv_rows.append(("S1_QAM", mu4, R, tag, br_db, br_db - f_db,
+                                     meta, br["H"], br["err1"], br["err2"]))
+                    if not np.isfinite(mb64_db) or br_db < mb64_db:
+                        mb64_db = br_db
+                else:
+                    csv_rows.append(("S1_QAM", mu4, R, tag, np.nan, np.nan,
+                                     meta + ";rate_infeasible", br["H"], br["err1"], br["err2"]))
 
             # Finite-SNR Optimal Quartic 64-QAM
             q64_res = fam64.optimal_snr_for_rate(R, f_db + 0.15, n_gh=22)
@@ -1146,15 +1174,22 @@ def main():
                                  f"c={q64_res['c']:.4f};nu_n={q64_res['nu_norm']:.4f};b_n={q64_res['b_norm']:.4f}",
                                  q64_res["H"], q64_res["err1"], q64_res["err2"]))
 
-            # MB 256-QAM
+            # MB 256-QAM (evaluate and record all ascending/descending branches)
             mb256_db = np.nan
-            if fam256.mb_info is not None and fam256.mb_info["H"] > R + 1e-4:
-                mi_fn = lambda sdb, m=fam256.mb_info: mi_discrete_qam_sym(
-                    m["x"], m["p"], db2lin(sdb), fam256.rep_idx, fam256.rep_mult, n_gh=20) / LN2 - R
-                mb256_db = brentq(mi_fn, f_db - 0.1, f_db + 10.0, xtol=1e-3)
-                csv_rows.append(("S1_QAM", mu4, R, "MB_256QAM", mb256_db, mb256_db - f_db,
-                                 f"nu={fam256.mb_info['nu']:.4f};c={fam256.mb_info['c']:.4f}",
-                                 fam256.mb_info["H"], fam256.mb_info["err1"], fam256.mb_info["err2"]))
+            for br in fam256.mb_branches:
+                tag = f"MB_256QAM_{br['branch']}"
+                meta = f"branch={br['branch']};nu_raw={br['nu_raw']:.5f};nu={br['nu']:.4f};nu_n={br['nu_norm']:.4f};c={br['c']:.4f}"
+                if br["H"] > R + 1e-4:
+                    mi_fn = lambda sdb, m=br: mi_discrete_qam_sym(
+                        m["x"], m["p"], db2lin(sdb), fam256.rep_idx, fam256.rep_mult, n_gh=20) / LN2 - R
+                    br_db = brentq(mi_fn, f_db - 0.1, f_db + 15.0, xtol=1e-3)
+                    csv_rows.append(("S1_QAM", mu4, R, tag, br_db, br_db - f_db,
+                                     meta, br["H"], br["err1"], br["err2"]))
+                    if not np.isfinite(mb256_db) or br_db < mb256_db:
+                        mb256_db = br_db
+                else:
+                    csv_rows.append(("S1_QAM", mu4, R, tag, np.nan, np.nan,
+                                     meta + ";rate_infeasible", br["H"], br["err1"], br["err2"]))
 
             # R1 High-SNR-Proxy Quartic 256-QAM
             q256_r1_db = np.nan
